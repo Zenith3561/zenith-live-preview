@@ -25,6 +25,8 @@
     </style>
     <!-- Web polyfill: mock ExpoSQLite native module (no native SQLite on web) -->
     <script>
+      // Required by expo-modules-core: requireNativeModule checks typeof ExpoDomWebView === 'object'
+      globalThis.ExpoDomWebView = globalThis.ExpoDomWebView || {};
       globalThis.expo = globalThis.expo || {};
       globalThis.expo.modules = globalThis.expo.modules || {};
       globalThis.expo.modules.ExpoSQLite = {

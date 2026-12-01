@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SayExpense — Phase 1 Preview (Aqua)</title>
+<style>
+/* ===== Aqua Design System (from DESIGN.md v2.0 Frozen) ===== */
+:root {
+  /* Primary - Sky Blue / Aqua */
+  --aqua-900: #1A2A33;
+  --aqua-800: #253D4A;
+  --aqua-700: #355A6B;
+  --aqua-600: #4682A0;
+  --aqua-500: #4EB5D1;
+  --aqua-400: #6DC8E0;
+  --aqua-300: #8DD5EC;
+  --aqua-200: #B8E5F4;
+  --aqua-100: #D4F0FA;
+  --aqua-50:  #EDF7FC;
+
+  /* Accent - Teal */
+  --teal-500: #14B8A6;
+  --teal-400: #2DD4BF;
+  --teal-300: #5EEAD4;
+  --teal-200: #99F6E4;
+  --teal-100: #CCFBF1;
+
+  /* Neutrals */
+  --ice:       #F8FCFE;
+  --ice-light: #FDFEFF;
+  --ice-dark:  #E8F2F6;
+  --white:     #FFFFFF;
+  --surface:   #FBFDFE;
+  --page-bg:   #EDF4F8;
+
+  /* Text */
+  --text-primary:   #1A2A33;
+  --text-secondary: #3D5560;
+  --text-tertiary:  #6B8590;
+  --text-muted:     #9BB0B8;
+
+  /* Semantic */
+  --success:    #4CAF84;
+  --success-bg: #EDF7F2;
+  --error:      #E0556A;
+  --error-bg:   #FDF2F4;
+  --warn:       #D4A03A;
+  --warn-bg:    #FDF8ED;
+
+  /* Radius */
+  --radius-sm:   8px;
+  --radius-md:   14px;
+  --radius-lg:   20px;
+  --radius-xl:   26px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm:   0 1px 3px rgba(26,42,51,0.05);
+  --shadow-md:   0 4px 12px rgba(26,42,51,0.06);
+  --shadow-lg:   0 8px 30px rgba(26,42,51,0.08);
+  --shadow-glow: 0 0 0 3px rgba(78,181,209,0.22);
+  --shadow-btn:  0 2px 10px rgba(78,181,209,0.35);
+
+  /* Spacing */
+  --xs:   4px;
+  --sm:   8px;
+  --md:   12px;
+  --base: 16px;
+  --lg:   20px;
+  --xl:   24px;
+  --2xl:  32px;
+
+  /* Typography */
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', sans-serif;
+  --font-mono: 'SF Mono', Menlo, Consolas, monospace;
+}
+
+/* ===== Reset & Base ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font);
+  background: var(--page-bg);
+  color: var(--text-primary);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 16px;
+}
+
+/* ===== Phone Frame ===== */
+.phone-frame {
+  width: 390px;
+  max-width: 100%;
+  height: 844px;
+  max-height: 95vh;
+  background: var(--ice);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg), 0 0 0 1px var(--ice-dark);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ===== Status Bar ===== */
+.status-bar {
+  height: 44px;
+  background: var(--ice-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--lg);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--ice-dark);
+}
+.status-bar .time { font-weight: 600; }
+.status-bar .icons { display: flex; gap: 4px; font-size: 11px; color: var(--text-tertiary); }
+
+/* ===== Screen Content ===== */
+.screen {
+  flex: 1;
+  overflow-y: auto;
+  display: none;
+  flex-direction: column;
+}
+.screen.active { display: flex; }
+
+/* ===== B1: Home ===== */
+.home-header {
+  padding: var(--base) var(--lg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+.home-header .month-summary {
+  background: var(--aqua-50);
+  border: 1px solid var(--aqua-100);
+  border-radius: var(--radius-sm);
+  padding: 6px 14px;
+  font-size: 13px;
+  color: var(--aqua-800);
+  font-weight: 600;
+}
+.home-header .settings-btn {
+  width: 36px; height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--ice-dark);
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  color: var(--text-secondary);
+  transition: background 0.15s;
+}
+.home-header .settings-btn:hover { background: var(--aqua-100); }
+
+/* Chat area */
+.chat-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--base) var(--lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--md);
+}
+
+/* Empty state */
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--base);
+  color: var(--text-tertiary);
+  padding: var(--2xl);
+}
+.empty-state .wave-icon { font-size: 56px; opacity: 0.6; }
+.empty-state h3 { font-size: 17px; font-weight: 600; color: var(--text-secondary); }
+.empty-state p { font-size: 13px; text-align: center; line-height: 1.6; }
+
+/* Chat bubbles */
+.chat-bubble {
+  max-width: 85%;
+  padding: var(--md) var(--base);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  line-height: 1.5;
+  animation: fadeInUp 0.3s ease;
+}
+.chat-bubble.user {
+  align-self: flex-end;
+  background: var(--aqua-500);
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+.chat-bubble.system {
+  align-self: flex-start;
+  background: var(--white);
+  border: 1px solid var(--ice-dark);
+  box-shadow: var(--shadow-sm);
+  border-bottom-left-radius: 4px;
+}
+.chat-bubble .bubble-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.chat-bubble.user .bubble-meta { color: rgba(255,255,255,0.7); }
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Transaction card in chat */
+.txn-card {
+  background: var(--white);
+  border: 1px solid var(--ice-dark);
+  border-radius: var(--radius-md);
+  padding: var(--md) var(--base);
+  box-shadow: var(--shadow-sm);
+  align-self: stretch;
+}
+.txn-card .txn-row {
+  display: flex; justify-content: space-between; align-items: center;
+}
+.txn-card .txn-cat {
+  font-size: 13px; color: var(--text-secondary);
+  display: flex; align-items: center; gap: 6px;
+}
+.txn-card .txn-amount {
+  font-size: 17px; font-weight: 700; font-family: var(--font-mono);
+  color: var(--error);
+}
+.txn-card .txn-merchant { font-size: 15px; font-weight: 600; margin-top: 2px; }
+.txn-card .txn-date { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+/* Radial dial area */
+.dial-area {
+  flex-shrink: 0;
+  padding: var(--base) var(--lg) var(--xl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--md);
+  position: relative;
+}
+.dial-aux-row {
+  display: flex;
+  gap: var(--md);
+  justify-content: center;
+}
+.aux-btn {
+  width: 48px; height: 48px;
+  border-radius: var(--radius-full);
+  background: var(--white);
+  border: 1px solid var(--ice-dark);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  transition: all 0.15s;
+  color: var(--text-secondary);
+}
+.aux-btn:hover { background: var(--aqua-50); border-color: var(--aqua-300); transform: translateY(-2px); }
+.aux-btn .label {
+  position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%);
+  font-size: 10px; color: var(--text-tertiary); white-space: nowrap;
+}
+
+/* Radial Dial */
+.radial-dial {
+  width: 180px; height: 180px;
+  border-radius: var(--radius-full);
+  background: radial-gradient(circle, var(--aqua-100), var(--aqua-50), transparent);
+  box-shadow: 0 0 45px rgba(78,181,209,0.16);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.radial-dial:active { transform: scale(0.96); box-shadow: 0 0 60px rgba(78,181,209,0.28); }
+.radial-dial .dial-center {
+  width: 64px; height: 64px;
+  border-radius: var(--radius-full);
+  background: var(--aqua-500);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+  color: white;
+  box-shadow: var(--shadow-btn);
+}
+.radial-dial .dial-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: var(--radius-full);
+  border: 2px dashed var(--aqua-300);
+  animation: spin 20s linear infinite;
+  pointer-events: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===== B6: Review Page ===== */
+.review-header {
+  padding: var(--base) var(--lg);
+  display: flex;
+  align-items: center;
+  gap: var(--md);
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--ice-dark);
+}
+.review-header .back-btn {
+  width: 36px; height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--ice-dark);
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  color: var(--text-secondary);
+}
+.review-header h2 {
+  font-size: 17px; font-weight: 700;
+}
+.review-header .source-badge {
+  font-size: 11px; font-weight: 600;
+  padding: 3px 10px; border-radius: var(--radius-full);
+}
+.source-badge.voice { background: #E0F0FF; color: #3A6DA8; }
+.source-badge.ocr   { background: #E8F8F0; color: #5D9A7A; }
+.source-badge.manual{ background: var(--ice-dark); color: var(--text-tertiary); }
+
+.review-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--base) var(--lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--base);
+}
+
+/* Source display */
+.source-box {
+  background: var(--aqua-50);
+  border: 1px solid var(--aqua-100);
+  border-radius: var(--radius-md);
+  padding: var(--md) var(--base);
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.source-box .source-label {
+  font-size: 11px; font-weight: 600;
+  color: var(--aqua-700);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+/* Editable fields */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm);
+}
+.field-label {
+  font-size: 13px; font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+}
+.field-input {
+  width: 100%;
+  padding: 12px var(--base);
+  border: 1.5px solid var(--ice-dark);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  font-family: var(--font);
+  color: var(--text-primary);
+  background: var(--white);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  outline: none;
+}
+.field-input:focus {
+  border-color: var(--aqua-400);
+  box-shadow: var(--shadow-glow);
+}
+.field-input.amount {
+  font-size: 28px; font-weight: 700; font-family: var(--font-mono);
+  text-align: center; padding: 16px;
+}
+
+/* Low confidence */
+.low-confidence {
+  border: 2px solid var(--warn) !important;
+  background: var(--warn-bg) !important;
+}
+.low-confidence-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; color: var(--warn); font-weight: 600;
+  margin-top: 4px;
+}
+
+/* Category chips */
+.cat-chips {
+  display: flex; flex-wrap: wrap; gap: var(--sm);
+}
+.cat-chip {
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  border: 1.5px solid var(--ice-dark);
+  background: var(--ice-dark);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.cat-chip.selected {
+  background: var(--aqua-100);
+  border-color: var(--aqua-300);
+  color: var(--aqua-800);
+  font-weight: 600;
+}
+
+/* Review actions */
+.review-actions {
+  flex-shrink: 0;
+  padding: var(--base) var(--lg) var(--xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm);
+}
+.btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  font-size: 15px; font-weight: 600;
+  font-family: var(--font);
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center;
+  gap: 6px;
+}
+.btn-primary {
+  background: var(--aqua-500);
+  color: white;
+  box-shadow: var(--shadow-btn);
+}
+.btn-primary:hover { background: var(--aqua-600); transform: translateY(-1px); }
+.btn-secondary {
+  background: var(--ice-dark);
+  color: var(--text-primary);
+}
+.btn-secondary:hover { background: var(--aqua-100); }
+.btn-ghost {
+  background: transparent;
+  color: var(--aqua-500);
+  font-weight: 500;
+}
+.btn-ghost:hover { background: var(--aqua-50); }
+.btn-danger {
+  background: var(--error-bg);
+  color: var(--error);
+}
+
+/* Tab switcher (bottom of home, switching between B1/B6) */
+.screen-tabs {
+  display: flex;
+  justify-content: center;
+  gap: var(--sm);
+  padding: var(--sm) var(--lg) var(--base);
+  flex-shrink: 0;
+}
+.screen-tab {
+  padding: 6px 16px;
+  border-radius: var(--radius-full);
+  font-size: 13px; font-weight: 600;
+  border: 1px solid var(--ice-dark);
+  background: var(--white);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.screen-tab.active {
+  background: var(--aqua-100);
+  border-color: var(--aqua-300);
+  color: var(--aqua-800);
+}
+
+/* Toast */
+.toast {
+  position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+  background: var(--aqua-800); color: white;
+  padding: 10px 20px; border-radius: var(--radius-full);
+  font-size: 13px; font-weight: 600;
+  box-shadow: var(--shadow-md);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+  z-index: 10;
+}
+.toast.show { opacity: 1; }
+
+/* Info banner */
+.info-banner {
+  margin: 0 var(--lg) var(--sm);
+  padding: var(--sm) var(--base);
+  background: var(--page-bg);
+  border-radius: var(--radius-sm);
+  font-size: 11px; color: var(--text-tertiary);
+  text-align: center;
+  flex-shrink: 0;
+}
+.info-banner a { color: var(--aqua-500); font-weight: 600; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="phone-frame" id="app">
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="time">9:41</span>
+    <span class="icons">📶 🔋</span>
+  </div>
+
+  <!-- Info Banner -->
+  <div class="info-banner">
+    Phase 1 Preview · <a href="https://github.com/Zenith3561/sayexpense" target="_blank">GitHub</a> · Aqua Design System
+  </div>
+
+  <!-- Screen Tabs -->
+  <div class="screen-tabs">
+    <button class="screen-tab active" onclick="switchScreen('b1')" id="tab-b1">🏠 主頁</button>
+    <button class="screen-tab" onclick="switchScreen('b6')" id="tab-b6">✅ 核對頁</button>
+  </div>
+
+  <!-- B1: Home Screen -->
+  <div class="screen active" id="screen-b1">
+    <div class="home-header">
+      <div class="month-summary">📊 本月支出 HK$3,280</div>
+      <button class="settings-btn" onclick="showToast('設定 (Phase 3)')">⚙️</button>
+    </div>
+
+    <div class="chat-area" id="chat-area">
+      <!-- Sample chat items to show the design -->
+      <div class="chat-bubble user">
+        今朝食咗個麥當勞五十蚊
+        <div class="bubble-meta">10:32</div>
+      </div>
+      <div class="txn-card">
+        <div class="txn-row">
+          <div class="txn-cat">🍔 飲食</div>
+          <div class="txn-amount">-$50.00</div>
+        </div>
+        <div class="txn-merchant">麥當勞</div>
+        <div class="txn-date">2026-12-02 · ✅ 已入帳</div>
+      </div>
+
+      <div class="chat-bubble user">
+        去咗759買咗包餅乾廿二蚊
+        <div class="bubble-meta">11:15</div>
+      </div>
+      <div class="txn-card">
+        <div class="txn-row">
+          <div class="txn-cat">🛒 購物</div>
+          <div class="txn-amount">-$22.00</div>
+        </div>
+        <div class="txn-merchant">759 阿信屋</div>
+        <div class="txn-date">2026-12-02 · ✅ 已入帳</div>
+      </div>
+
+      <div class="chat-bubble user">
+        搭地鐵去金鐘十個半
+        <div class="bubble-meta">14:05</div>
+      </div>
+      <div class="txn-card">
+        <div class="txn-row">
+          <div class="txn-cat">🚇 交通</div>
+          <div class="txn-amount">-$10.50</div>
+        </div>
+        <div class="txn-merchant">港鐵</div>
+        <div class="txn-date">2026-12-02 · ✅ 已入帳</div>
+      </div>
+    </div>
+
+    <!-- Radial Dial Area -->
+    <div class="dial-area">
+      <div class="dial-aux-row">
+        <button class="aux-btn" onclick="switchScreen('b6')" title="影收據">📷</button>
+        <button class="aux-btn" onclick="showToast('PDF 上載 (Phase 2)')" title="上載 PDF">📄</button>
+        <button class="aux-btn" onclick="switchScreen('b6')" title="手動記帳">⌨️</button>
+      </div>
+      <div class="radial-dial" onclick="showToast('🎤 語音輸入 (Phase 2)')">
+        <div class="dial-ring"></div>
+        <div class="dial-center">🎤</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- B6: Review & Confirm Screen -->
+  <div class="screen" id="screen-b6">
+    <div class="review-header">
+      <button class="back-btn" onclick="switchScreen('b1')">←</button>
+      <h2>核對記帳</h2>
+      <span class="source-badge voice">🎤 語音</span>
+    </div>
+
+    <div class="review-body">
+      <!-- Source -->
+      <div class="source-box">
+        <div class="source-label">📝 原始內容</div>
+        「今朝食咗個麥當勞五十蚊」
+      </div>
+
+      <!-- Amount (editable, low-confidence demo) -->
+      <div>
+        <div class="field-label">💰 金額</div>
+        <input class="field-input amount" type="text" value="50.00" id="review-amount">
+        <div style="display:flex; gap: 8px; margin-top: 4px;">
+          <button class="cat-chip selected" onclick="toggleExpense(this)" id="expense-btn">支出</button>
+          <button class="cat-chip" onclick="toggleExpense(this)" id="income-btn" style="color: var(--success);">收入</button>
+        </div>
+      </div>
+
+      <!-- Category -->
+      <div>
+        <div class="field-label">📂 分類</div>
+        <div class="cat-chips" id="cat-chips-review">
+          <span class="cat-chip selected" onclick="selectCat(this)">🍔 飲食</span>
+          <span class="cat-chip" onclick="selectCat(this)">🚇 交通</span>
+          <span class="cat-chip" onclick="selectCat(this)">🛒 購物</span>
+          <span class="cat-chip" onclick="selectCat(this)">🎮 娛樂</span>
+          <span class="cat-chip" onclick="selectCat(this)">🏠 家居</span>
+          <span class="cat-chip" onclick="selectCat(this)">💊 醫療</span>
+          <span class="cat-chip" onclick="selectCat(this)">✈️ 旅行</span>
+          <span class="cat-chip" onclick="selectCat(this)">📚 教育</span>
+          <span class="cat-chip" onclick="selectCat(this)">🎁 禮物</span>
+          <span class="cat-chip" onclick="selectCat(this)">⚡ 水電煤</span>
+        </div>
+      </div>
+
+      <!-- Merchant (low confidence demo) -->
+      <div>
+        <div class="field-label">🏪 商戶／用途</div>
+        <input class="field-input" type="text" value="麥當勞" id="review-merchant">
+      </div>
+
+      <!-- Date -->
+      <div>
+        <div class="field-label">📅 日期</div>
+        <input class="field-input" type="date" value="2026-12-02" id="review-date">
+      </div>
+
+      <!-- Notes -->
+      <div>
+        <div class="field-label">📝 備註（可選）</div>
+        <input class="field-input" type="text" placeholder="例：同朋友食lunch" id="review-note">
+      </div>
+
+      <!-- Low confidence demo (on a different field) -->
+      <div>
+        <div class="field-label">⚠️ AI 信心標示</div>
+        <input class="field-input low-confidence" type="text" value="麥當勞" readonly placeholder="低信心欄位">
+        <span class="low-confidence-badge">⚠️ 請核對 — AI 信心不足</span>
+      </div>
+    </div>
+
+    <div class="review-actions">
+      <button class="btn btn-primary" onclick="confirmTxn()">✅ 確認入帳</button>
+      <button class="btn btn-secondary" onclick="showToast('💾 已儲存草稿')">💾 儲存草稿</button>
+      <button class="btn btn-ghost" onclick="switchScreen('b1')">✕ 取消</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// Screen switching
+function switchScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  document.querySelectorAll('.screen-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+}
+
+// Toast
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timeout);
+  t._timeout = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// Category selection
+function selectCat(el) {
+  el.parentElement.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// Expense/Income toggle
+function toggleExpense(el) {
+  const expense = document.getElementById('expense-btn');
+  const income = document.getElementById('income-btn');
+  expense.classList.remove('selected');
+  income.classList.remove('selected');
+  el.classList.add('selected');
+}
+
+// Confirm transaction
+function confirmTxn() {
+  showToast('✅ 已記帳！');
+  setTimeout(() => switchScreen('b1'), 800);
+}
+
+// Load demo data on B1
+document.addEventListener('DOMContentLoaded', () => {
+  switchScreen('b1');
+});
+</script>
+</body>
+</html>

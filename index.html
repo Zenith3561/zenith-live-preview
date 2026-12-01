@@ -3,25 +3,772 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zenith Live Preview</title>
+<title>VoiceLedger — 手機畫面預覽</title>
 <style>
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-       font-family:-apple-system,'Segoe UI',sans-serif;background:linear-gradient(135deg,#0f172a,#1e293b);color:#e2e8f0}
-  .card{text-align:center;padding:3rem}
-  h1{font-size:3rem;margin:0 0 .5rem;background:linear-gradient(90deg,#38bdf8,#a78bfa);
-     -webkit-background-clip:text;-webkit-text-fill-color:transparent}
-  .ver{font-family:monospace;font-size:1.1rem;color:#94a3b8;margin:.8rem 0}
-  .deploy{color:#34d399;font-size:1rem;margin-top:1.2rem}
-  .time{color:#64748b;font-size:.9rem;margin-top:.5rem}
+:root {
+  --phone-w: 393px;
+  --phone-h: 852px;
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --text: #1d1d1f;
+  --text2: #6e6e73;
+  --text3: #aeaeb2;
+  --accent: #34c759;
+  --accent2: #007aff;
+  --danger: #ff3b30;
+  --border: #e5e5ea;
+  --shadow: 0 2px 12px rgba(0,0,0,.08);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --font: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background: #e8e8ed;
+  font-family: var(--font);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+  gap: 16px;
+}
+.page-title{
+  font-size: 18px;
+  font-weight: 600;
+  color: #1d1d1f;
+  text-align: center;
+}
+.phone-frame{
+  width: var(--phone-w);
+  height: var(--phone-h);
+  background: var(--surface);
+  border-radius: 36px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.15), 0 0 0 2px #1d1d1f;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.phone-notch{
+  height: 44px;
+  background: #f5f5f7;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1d1d1f;
+  flex-shrink: 0;
+}
+.phone-content{
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+.phone-homebar{
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--surface);
+}
+.phone-homebar::after{
+  content: '';
+  width: 134px;
+  height: 5px;
+  background: #1d1d1f;
+  border-radius: 100px;
+}
+.screen-tabs{
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 500px;
+}
+.screen-tab{
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: 1px solid #d1d1d6;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .15s;
+  font-family: var(--font);
+  color: #1d1d1f;
+}
+.screen-tab.active{
+  background: #1d1d1f;
+  color: #fff;
+  border-color: #1d1d1f;
+}
+.screen-tab:hover{background:#e8e8ed}
+.screen-tab.active:hover{background:#1d1d1f}
+.screen-label{
+  text-align: center;
+  font-size: 11px;
+  color: #aeaeb2;
+  margin-top: 4px;
+}
+
+/* === App UI Components === */
+.app-bar{
+  padding: 12px 16px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.app-bar h2{font-size:18px;font-weight:700;color:var(--text)}
+.app-bar .badge{
+  font-size:11px;
+  background: #f0f0f5;
+  padding: 4px 10px;
+  border-radius: 20px;
+  color: var(--text2);
+}
+.big-btn{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 20px 16px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: all .15s;
+  flex: 1;
+  min-width: 0;
+}
+.big-btn:active{background:#f0f0f5;transform:scale(.97)}
+.big-btn .icon{font-size:32px}
+.big-btn .label{font-size:13px;font-weight:600;color:var(--text)}
+.big-btn-row{display:flex;gap:8px;padding:0 16px}
+.big-btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px}
+
+.section-title{
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  padding: 16px 16px 8px;
+}
+.tx-item{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.tx-icon{
+  width: 40px;height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.tx-info{flex:1;min-width:0}
+.tx-info .merch{font-size:15px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-info .meta{font-size:12px;color:var(--text2);margin-top:2px}
+.tx-amt{font-size:16px;font-weight:600;text-align:right}
+.tx-amt.expense{color:var(--danger)}
+.tx-amt.income{color:var(--accent)}
+
+.tab-bar{
+  display: flex;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding: 6px 0 0;
+}
+.tab-item{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0;
+  font-size: 10px;
+  color: var(--text3);
+  cursor: pointer;
+}
+.tab-item .tb-icon{font-size:20px}
+.tab-item.active{color:var(--accent2)}
+
+/* B2 Voice */
+.voice-area{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 24px;
+  gap: 24px;
+}
+.mic-btn{
+  width: 80px;height: 80px;
+  border-radius: 50%;
+  background: var(--accent2);
+  border: none;
+  color: #fff;
+  font-size: 36px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,122,255,.4)}50%{box-shadow:0 0 0 16px rgba(0,122,255,0)}}
+.voice-status{font-size:14px;color:var(--text2);font-weight:500}
+.voice-text{
+  width: 100%;
+  min-height: 60px;
+  background: #f0f0f5;
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  font-size: 15px;
+  color: var(--text);
+  line-height: 1.5;
+}
+.voice-result{
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.voice-field{
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.voice-field .vlabel{color:var(--text2)}
+.voice-field .vval{color:var(--text);font-weight:500}
+
+.btn-row{display:flex;gap:10px;padding:16px}
+.btn{
+  flex: 1;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  border: none;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font);
+  text-align: center;
+}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-secondary{background:#f0f0f5;color:var(--text)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+
+/* B3 Camera */
+.camera-view{
+  background: #1d1d1f;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 300px;
+}
+.camera-guide{
+  width: 240px;
+  height: 320px;
+  border: 2px dashed rgba(255,255,255,.5);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,.5);
+  font-size: 13px;
+}
+.camera-controls{
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 16px;
+  background: #1d1d1f;
+  gap: 16px;
+}
+.shutter-btn{
+  width: 64px;height: 64px;
+  border-radius: 50%;
+  background: #fff;
+  border: 4px solid #888;
+  cursor: pointer;
+}
+.cam-icon{
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+/* B6 Review */
+.review-source{
+  margin: 16px;
+  padding: 14px;
+  background: #f0f0f5;
+  border-radius: var(--radius-sm);
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.review-thumb{
+  width: 60px;height: 80px;
+  background: #d1d1d6;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.review-fields{padding:0 16px;display:flex;flex-direction:column;gap:1px}
+.review-row{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+.review-row .rlabel{font-size:14px;color:var(--text2);flex-shrink:0;width:60px}
+.review-row .rval{font-size:15px;color:var(--text);font-weight:500;text-align:right;flex:1}
+.low-conf{background:#fff3cd!important;border-radius:6px;padding:2px 8px;font-size:11px;color:#856404;margin-left:6px}
+.warn-icon{color:#ff9500;margin-left:4px}
+
+/* C1 List */
+.month-summary{
+  margin: 12px 16px;
+  padding: 14px 16px;
+  background: linear-gradent(135deg,#f0f0f5,#fff);
+  border-radius: var(--radius-sm);
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.month-summary .ms-item{display:flex;flex-direction:column;gap:2px}
+.month-summary .ms-val{font-size:20px;font-weight:700}
+.month-summary .ms-val.red{color:var(--danger)}
+.month-summary .ms-val.green{color:var(--accent)}
+.month-summary .ms-lbl{font-size:11px;color:var(--text2)}
+.search-bar{
+  margin: 0 16px 8px;
+  padding: 10px 14px;
+  background: #f0f0f5;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text3);
+}
+.date-group{
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  padding: 8px 16px 4px;
+  background: #fafafa;
+}
+.empty-state{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px;
+  gap: 12px;
+  color: var(--text3);
+}
+.empty-state .em-icon{font-size:48px}
+.empty-state .em-text{font-size:14px;text-align:center}
+
+/* Phone size label */
+.size-label{
+  font-size: 11px;
+  color: #aeaeb2;
+  text-align: center;
+}
+
+/* Utility */
+.flex-1{flex:1}
+.text-center{text-align:center}
+.mt-8{margin-top:8px}
+.mt-16{margin-top:16px}
+.p-16{padding:16px}
+.gap-8{gap:8px}
+
+/* === B1 Chat-Bubble Home (v2 — Merrick 2026-12-01) === */
+.top-summary-bar{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  min-height: 44px;
+}
+.top-summary-bar .month-total{
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.top-summary-bar .month-total .dot{
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--danger);
+  flex-shrink: 0;
+}
+.top-summary-bar .month-total .amt{
+  font-weight: 700;
+  color: var(--danger);
+}
+.top-summary-bar .settings-icon{
+  font-size: 20px;
+  cursor: pointer;
+  color: var(--text2);
+  padding: 4px;
+}
+.chat-area{
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #fafafa;
+}
+.chat-bubble{
+  max-width: 82%;
+  padding: 12px 14px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.45;
+  position: relative;
+}
+.chat-bubble.ai{
+  align-self: flex-start;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 6px;
+  color: var(--text);
+}
+.chat-bubble.user{
+  align-self: flex-end;
+  background: var(--accent2);
+  color: #fff;
+  border-bottom-right-radius: 6px;
+}
+.chat-bubble .bubble-time{
+  font-size: 10px;
+  opacity: .55;
+  margin-top: 4px;
+  display: block;
+}
+.chat-bubble .bubble-icon{
+  font-size: 15px;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+.chat-bubble.ai .bubble-time{text-align: left}
+.chat-bubble.user .bubble-time{text-align: right}
+.empty-prompt{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text3);
+  text-align: center;
+  padding: 24px;
+}
+.empty-prompt .prompt-icon{
+  font-size: 52px;
+}
+.empty-prompt .prompt-text{
+  font-size: 15px;
+  font-weight: 500;
+}
+.empty-prompt .prompt-sub{
+  font-size: 12px;
+}
+.mic-dock{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.mic-dock .small-actions{
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.mic-dock .small-action{
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: #f0f0f5;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .15s;
+}
+.mic-dock .small-action:active{
+  background: #dddde3;
+  transform: scale(.92);
+}
+.mic-dock .primary-mic{
+  flex: 1;
+  height: 50px;
+  border-radius: 25px;
+  background: var(--accent2);
+  border: none;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  animation: micPulse 2s ease-in-out infinite;
+  letter-spacing: 1px;
+}
+@keyframes micPulse{
+  0%,100%{ box-shadow: 0 0 0 0 rgba(0,122,255,.3) }
+  50%{ box-shadow: 0 0 0 10px rgba(0,122,255,0) }
+}
+.mic-dock .primary-mic:active{
+  transform: scale(.97);
+  animation: none;
+  box-shadow: 0 0 0 6px rgba(0,122,255,.2);
+}
+
+/* Hide screens */
+.screen{display:none}
+.screen.active{display:flex;flex-direction:column;flex:1;overflow-y:auto}
 </style>
 </head>
 <body>
-<div class="card">
-  <h1>Zenith Live Preview</h1>
-  <div class="ver">build version: v2 · 95b009a</div>
-  <div class="deploy">由 Zen 團隊自動部署 ✅</div>
-  <div class="time" id="t"></div>
+
+<div class="page-title">🔬 VoiceLedger · 手機畫面預覽</div>
+
+<div class="screen-tabs">
+  <button class="screen-tab active" onclick="switchScreen(0)" id="tab0">B1 主頁</button>
+  <button class="screen-tab" onclick="switchScreen(1)" id="tab1">B2 語音輸入</button>
+  <button class="screen-tab" onclick="switchScreen(2)" id="tab2">B3 影收據</button>
+  <button class="screen-tab" onclick="switchScreen(3)" id="tab3">B6 核對頁</button>
+  <button class="screen-tab" onclick="switchScreen(4)" id="tab4">C1 交易列表</button>
 </div>
-<script>document.getElementById('t').textContent='now: '+new Date().toLocaleString('zh-HK');</script>
+
+<div class="phone-frame">
+  <div class="phone-notch">9:41</div>
+
+  <!-- B1 主頁 — Chat Bubble Home (v2 2026-12-01) -->
+  <div class="screen active" id="s0">
+    <!-- 頂部：本月總計細條 + 設定 icon -->
+    <div class="top-summary-bar">
+      <div class="month-total">
+        <span class="dot"></span>
+        本月支出 <span class="amt">$388.50</span>
+      </div>
+      <span class="settings-icon" title="設定">⚙</span>
+    </div>
+
+    <!-- 中間：對話式交易流 -->
+    <div class="chat-area">
+      <div class="chat-bubble user">
+        <span class="bubble-icon">🎤</span>今朝食咗麥當勞五十蚊
+        <span class="bubble-time">09:32</span>
+      </div>
+      <div class="chat-bubble ai">
+        已記錄 ✅<br>
+        <span class="bubble-icon">🍽</span> 飲食 · 麥當勞 · <b>-$50.00</b>
+        <span class="bubble-time">09:32</span>
+      </div>
+      <div class="chat-bubble user">
+        <span class="bubble-icon">🎤</span>尋日增值八達通二百蚊
+        <span class="bubble-time">10:15</span>
+      </div>
+      <div class="chat-bubble ai">
+        已記錄 ✅<br>
+        <span class="bubble-icon">🚌</span> 交通 · 八達通增值 · <b>-$200.00</b>
+        <span class="bubble-time">10:15</span>
+      </div>
+      <div class="chat-bubble user">
+        <span class="bubble-icon">📷</span> 影咗張百佳收據
+        <span class="bubble-time">14:08</span>
+      </div>
+      <div class="chat-bubble ai">
+        已記錄 ✅<br>
+        <span class="bubble-icon">🛒</span> 購物 · 百佳超市 · <b>-$138.50</b>
+        <span class="bubble-time">14:08</span>
+      </div>
+    </div>
+
+    <!-- 底部：大咪高峰 + 三個細掣 -->
+    <div class="mic-dock">
+      <div class="small-actions">
+        <button class="small-action" title="影收據">📷</button>
+        <button class="small-action" title="上載 PDF">📄</button>
+        <button class="small-action" title="手動輸入">⌨️</button>
+      </div>
+      <button class="primary-mic">🎤 講嘢記帳</button>
+    </div>
+  </div>
+
+  <!-- B2 語音輸入 -->
+  <div class="screen" id="s1">
+    <div class="app-bar"><h2>語音輸入</h2><span style="color:var(--accent2);font-size:14px;cursor:pointer">取消</span></div>
+    <div class="voice-area">
+      <button class="mic-btn">🎤</button>
+      <div class="voice-status">● 錄音中 0:03</div>
+      <div class="voice-text">今朝食咗個麥當勞五十蚊，跟住搭地鐵去中環</div>
+      <div class="voice-status" style="color:var(--accent2)">⟳ 解析中…</div>
+      <div class="voice-result">
+        <div class="voice-field"><span class="vlabel">金額</span><span class="vval">$50.00</span></div>
+        <div class="voice-field"><span class="vlabel">分類</span><span class="vval">飲食 �</span></div>
+        <div class="voice-field"><span class="vlabel">商戶</span><span class="vval">麥當勞</span></div>
+        <div class="voice-field"><span class="vlabel">日期</span><span class="vval">2026-12-01</span></div>
+      </div>
+      <div class="btn-row" style="width:100%">
+        <button class="btn btn-secondary">取消</button>
+        <button class="btn btn-primary">確認 → 核對</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- B3 影收據 -->
+  <div class="screen" id="s2">
+    <div class="app-bar"><h2>影收據</h2><span style="color:var(--accent2);font-size:14px;cursor:pointer">關閉</span></div>
+    <div class="camera-view">
+      <div class="camera-guide">📷<BR>對準收據</div>
+    </div>
+    <div class="camera-controls">
+      <button class="cam-icon">🖼</button>
+      <button class="shutter-btn"></button>
+      <button class="cam-icon">⚡</button>
+    </div>
+    <div style="display:flex;justify-content:space-around;padding:8px 16px 12px;font-size:12px;color:var(--text2)">
+      <span>相簿</span><span>影相</span><span>PDF</span>
+    </div>
+  </div>
+
+  <!-- B6 核對頁 -->
+  <div class="screen" id="s3">
+    <div class="app-bar"><h2>核對入帳</h2></div>
+    <div class="review-source">
+      <div class="review-thumb">📷</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px">來源：收據 OCR</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.5">百佳超市 · 2026-12-01<br>總額 $138.50</div>
+      </div>
+    </div>
+    <div class="review-fields">
+      <div class="review-row">
+        <span class="rlabel">金額</span>
+        <span class="rval">$138.50</span>
+      </div>
+      <div class="review-row">
+        <span class="rlabel">分類</span>
+        <span class="rval">購物 �️</span>
+      </div>
+      <div class="review-row">
+        <span class="rlabel">商戶</span>
+        <span class="rval">百佳超市 <span class="low-conf">⚠ 低信心</span></span>
+      </div>
+      <div class="review-row">
+        <span class="rlabel">日期</span>
+        <span class="rval">2026-12-01</span>
+      </div>
+      <div class="review-row">
+        <span class="rlabel">備註</span>
+        <span class="rval" style="color:var(--text3)">按此添加</span>
+      </div>
+    </div>
+    <div style="padding:16px;display:flex;flex-direction:column;gap:8px">
+      <button class="btn btn-primary">✅ 確認入帳</button>
+      <button class="btn btn-outline">💾 儲存草稿</button>
+      <button class="btn btn-secondary">放捨</button>
+    </div>
+  </div>
+
+  <!-- C1 交易列表 -->
+  <div class="screen" id="s4">
+    <div class="app-bar"><h2>記帳列表</h2></div>
+    <div class="month-summary">
+      <div class="ms-item"><span class="ms-val green">+$0.00</span><span class="ms-lbl">本月收入</span></div>
+      <div class="ms-item"><span class="ms-val red">-$388.50</span><span class="ms-lbl">本月支出</span></div>
+      <div class="ms-item"><span class="ms-val" style="color:var(--text)">-$388.50</span><span class="ms-lbl">本月淨額</span></div>
+    </div>
+    <div class="search-bar">🔍 搜尋交易…</div>
+    <div style="display:flex;gap:6px;padding:0 16px 8px;overflow-x:auto">
+      <span style="background:#e8f5e9;padding:6px 14px;border-radius:20px;font-size:12px;white-space:nowrap">全部</span>
+      <span style="background:#f0f0f5;padding:6px 14px;border-radius:20px;font-size:12px;white-space:nowrap">飲食</span>
+      <span style="background:#f0f0f5;padding:6px 14px;border-radius:20px;font-size:12px;white-space:nowrap">交通</span>
+      <span style="background:#f0f0f5;padding:6px 14px;border-radius:20px;font-size:12px;white-space:nowrap">購物</span>
+      <span style="background:#f0f0f5;padding:6px 14px;border-radius:20px;font-size:12px;white-space:nowrap">娛樂</span>
+    </div>
+    <div class="date-group">2026年12月</div>
+    <div class="tx-item">
+      <div class="tx-icon" style="background:#e8f5e9">🍽</div>
+      <div class="tx-info"><div class="merch">麥當勞</div><div class="meta">12月1日 · 語音 · 飲食</div></div>
+      <div class="tx-amt expense">-$50.00</div>
+    </div>
+    <div class="tx-item">
+      <div class="tx-icon" style="background:#e3f2fd">🚌</div>
+      <div class="tx-info"><div class="merch">八達通增值</div><div class="meta">11月30日 · 手動 · 交通</div></div>
+      <div class="tx-amt expense">-$200.00</div>
+    </div>
+    <div class="tx-item">
+      <div class="tx-icon" style="background:#fff3e0">�️</div>
+      <div class="tx-info"><div class="merch">百佳超市</div><div class="meta">12月1日 · OCR · 購物</div></div>
+      <div class="tx-amt expense">-$138.50</div>
+    </div>
+    <div style="flex:1"></div>
+    <div class="tab-bar">
+      <div class="tab-item"><span class="tb-icon">🏠</span>首頁</div>
+      <div class="tab-item active"><span class="tb-icon">📋</span>列表</div>
+      <div class="tab-item"><span class="tb-icon">⚙</span>設定</div>
+    </div>
+  </div>
+
+  <div class="phone-homebar"></div>
+</div>
+
+<div class="size-label">手機框：393 × 852 (iPhone 15 Pro @3x)</div>
+<div class="size-label" style="margin-top:2px">以上為設計預覽，5 個核心畫面可經上方 tab 切換 | 待 Merrick 審批後進入 A/B/C 設計階段</div>
+
+<script>
+function switchScreen(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.screen-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('s'+n).classList.add('active');
+  document.getElementById('tab'+n).classList.add('active');
+}
+</script>
 </body>
 </html>

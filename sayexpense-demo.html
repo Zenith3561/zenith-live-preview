@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>SayExpense — 18-Screen Demo (Amber + Botanical)</title>
+<title>SayExpense — 20-Screen Demo (Amber + Botanical + Aqua)</title>
 <style>
 /* ═══════════════ AMBER MINIMAL THEME (default) ═══════════════ */
 :root {
@@ -75,6 +75,42 @@
   --page-bg: #EEF2EB;
   --phone-shadow: 0 8px 32px rgba(45,51,45,0.12);
   --phone-radius: 40px;
+}
+
+/* ═══════════════ FRESH AQUA THEME ═══════════════ */
+:root[data-theme="aqua"] {
+  --amber-900: #1A2A33; --amber-800: #253D4A; --amber-700: #355A6B;
+  --amber-600: #4682A0; --amber-500: #4EB5D1; --amber-400: #6DC8E0;
+  --amber-300: #8DD5EC; --amber-200: #B8E5F4; --amber-100: #D4F0FA;
+  --amber-50: #EDF7FC;
+  --ivory: #F8FCFE; --ivory-light: #FDFEFF; --ivory-dark: #E8F2F6;
+  --white: #FFFFFF; --surface: #FBFDFE;
+  --text-primary: #1A2A33; --text-secondary: #3D5560; --text-tertiary: #6B8590;
+  --text-muted: #9BB0B8;
+  --success: #4CAF84; --success-bg: #EDF7F2;
+  --error: #E0556A; --error-bg: #FDF2F4;
+  --warn: #D4A03A; --warn-bg: #FDF8ED;
+  --shadow-sm: 0 1px 3px rgba(26,42,51,0.05);
+  --shadow-md: 0 4px 12px rgba(26,42,51,0.06);
+  --shadow-lg: 0 8px 30px rgba(26,42,51,0.08);
+  --shadow-glow: 0 0 0 3px rgba(78,181,209,0.22);
+  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --radius-xl: 26px;
+  --radius-full: 9999px;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', sans-serif;
+  --font-mono: 'SF Mono', 'Menlo', 'Consolas', monospace;
+  --btn-primary-bg: var(--amber-500);
+  --btn-primary-hover: var(--amber-600);
+  --btn-primary-shadow: 0 2px 10px rgba(78,181,209,0.35);
+  --accent-light: var(--amber-100);
+  --accent-border: var(--amber-300);
+  --accent-surface: var(--amber-50);
+  --dial-gradient: radial-gradient(circle,var(--amber-100) 0%,var(--amber-50) 60%,transparent 100%);
+  --dial-shadow: 0 0 45px rgba(78,181,209,0.16);
+  --dial-center-bg: var(--amber-500);
+  --tab-active-color: var(--amber-500);
+  --page-bg: #EDF4F8;
+  --phone-shadow: 0 8px 32px rgba(26,42,51,0.10);
+  --phone-radius: 36px;
 }
 
 /* ═══════════════ RESET + LAYOUT ═══════════════ */
@@ -221,6 +257,7 @@ body{font-family:var(--font);background:var(--page-bg);color:var(--text-primary)
 <div class="theme-bar" id="theme-bar">
   <button class="theme-opt active" data-theme="amber" onclick="setTheme('amber')" id="thm-amber">🟠 Amber</button>
   <button class="theme-opt" data-theme="botanical" onclick="setTheme('botanical')" id="thm-botanical">🌿 Botanical</button>
+  <button class="theme-opt" data-theme="aqua" onclick="setTheme('aqua')" id="thm-aqua">💧 Aqua</button>
 </div>
 
 <!-- ═══════════════ SCREEN NAV PANEL ═══════════════ -->
@@ -825,7 +862,7 @@ document.addEventListener('keydown', function(e) {
 // ═══════════════ INIT ═══════════════
 var now = new Date();
 document.getElementById('phone-time').textContent = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
-console.log('SayExpense Demo v2 — Amber + Botanical | 20 screens | hash routing');
+console.log('SayExpense Demo v3 — Amber + Botanical + Aqua | 20 screens | hash routing');
 console.log('Shortcuts: 1=Splash 2=Onboard H=Home C=Camera A=Album M=Manual R=Review D=Drafts L=List T=Detail E=Edit Y=Monthly S=Settings P=Privacy X=Delete W=Paywall Q=Quota F=Export');
 </script>
 </body>

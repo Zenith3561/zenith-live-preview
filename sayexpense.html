@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SayExpense — Visual Design (3 Directions)</title>
+<style>
+:root {
+  --phone-w: 393px;
+  --phone-h: 852px;
+  --font-sans: -apple-system, "SF Pro Display", "PingFang TC", "Noto Sans TC", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background: #1a1a1a;
+  font-family: var(--font-sans);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+  gap: 12px;
+}
+h1{color:#fff;font-size:20px;font-weight:700;letter-spacing:-.3px}
+h1 span{color:#888;font-weight:400;font-size:14px}
+
+/* === Theme Switcher === */
+.theme-tabs{
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 500px;
+}
+.theme-tab{
+  padding: 10px 18px;
+  border-radius: 24px;
+  border: 1.5px solid #333;
+  background: #222;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+  font-family: var(--font-sans);
+  color: #aaa;
+  letter-spacing: .2px;
+}
+.theme-tab.active{color:#fff;border-color:#fff}
+.theme-tab:hover{border-color:#666}
+.theme-tab .dot{
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: 0px;
+}
+
+/* === Phone === */
+.phone-frame{
+  width: var(--phone-w);
+  height: var(--phone-h);
+  border-radius: 40px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 2px #333;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  transition: background .3s;
+  background: var(--dir-bg);
+}
+.phone-notch{
+  height: 48px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dir-text);
+  flex-shrink: 0;
+  background: var(--dir-surface);
+}
+.phone-homebar{
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--dir-surface);
+}
+.phone-homebar::after{
+  content: '';
+  width: 134px;
+  height: 5px;
+  background: var(--dir-text);
+  opacity: .25;
+  border-radius: 100px;
+}
+.phone-content{
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--dir-bg);
+}
+
+/* === Top Bar === */
+.top-bar{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--dir-surface);
+  border-bottom: 1px solid var(--dir-border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.top-bar .brand{
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--dir-text);
+  letter-spacing: -.3px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.top-bar .brand .logo-dot{
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--dir-accent);
+}
+.top-bar .summary{
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dir-accent);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.top-bar .summary .arrow{font-size:10px}
+
+/* === Chat Area === */
+.chat-area{
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--dir-bg);
+}
+.chat-bubble{
+  max-width: 82%;
+  padding: 11px 14px;
+  border-radius: var(--dir-bubble-r);
+  font-size: 14px;
+  line-height: 1.5;
+  position: relative;
+  animation: fadeUp .35s ease-out;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.chat-bubble.user{
+  align-self: flex-end;
+  background: var(--dir-accent);
+  color: var(--dir-accent-text);
+  border-bottom-right-radius: var(--dir-bubble-point);
+}
+.chat-bubble.ai{
+  align-self: flex-start;
+  background: var(--dir-bubble-ai);
+  color: var(--dir-text);
+  border-bottom-left-radius: var(--dir-bubble-point);
+}
+.chat-bubble .bubble-time{
+  font-size: 10px;
+  opacity: .5;
+  margin-top: 3px;
+  display: block;
+}
+.chat-bubble.ai .bubble-time{text-align:left}
+.chat-bubble.user .bubble-time{text-align:right}
+.chat-bubble .bubble-icon{font-size:14px;margin-right:3px;vertical-align:-1px}
+.chat-bubble .tx-detail{
+  margin-top: 6px;
+  padding: 8px 10px;
+  background: rgba(0,0,0,.06);
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+/* === Empty State (initial prompt) === */
+.empty-state{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--dir-text2);
+  text-align: center;
+  padding: 32px;
+  animation: fadeUp .5s ease-out;
+}
+.empty-state .em-icon{font-size: 48px; opacity: .7}
+.empty-state .em-title{font-size:16px;font-weight:600;color:var(--dir-text)}
+.empty-state .em-sub{font-size:13px;line-height:1.5;max-width:260px}
+
+/* === Radial Dial (B 圓盤) === */
+.radial-dock{
+  position: relative;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--dir-surface);
+  border-top: 1px solid var(--dir-border);
+}
+.radial-ring{
+  position: relative;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+}
+/* Central mic */
+.radial-center{
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: var(--dir-accent);
+  color: var(--dir-accent-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  cursor: pointer;
+  border: none;
+  z-index: 10;
+  transition: all .2s;
+  box-shadow: 0 4px 18px var(--dir-accent-shadow);
+}
+.radial-center:active{transform:translate(-50%,-50%) scale(.93)}
+/* Recording pulse */
+.radial-center.recording{
+  animation: recPulse 1.2s ease-in-out infinite;
+}
+@keyframes recPulse{
+  0%,100%{ box-shadow: 0 0 0 0 var(--dir-accent-shadow), 0 4px 18px var(--dir-accent-shadow) }
+  50%{ box-shadow: 0 0 0 14px rgba(var(--dir-accent-rgb),0), 0 4px 18px var(--dir-accent-shadow) }
+}
+/* Satellite icons */
+.radial-sat{
+  position: absolute;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--dir-sat-bg);
+  color: var(--dir-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  border: 1.5px solid var(--dir-sat-border);
+  transition: all .15s;
+}
+.radial-sat:active{
+  background: var(--dir-sat-active);
+  transform: scale(.9);
+}
+.radial-sat.top{top:0;left:50%;transform:translateX(-50%)}
+.radial-sat.right{right:0;top:50%;transform:translateY(-50%)}
+.radial-sat.bottom{bottom:0;left:50%;transform:translateX(-50%)}
+.radial-sat.left{left:0;top:50%;transform:translateY(-50%)}
+
+/* Recording overlay */
+.recording-bar{
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--dir-surface);
+  border-top: 1px solid var(--dir-accent);
+  font-size: 13px;
+  color: var(--dir-accent);
+  font-weight: 600;
+}
+.recording-bar.active{display:flex}
+.recording-bar .rec-dot{
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--dir-accent);
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink{50%{opacity:0}}
+.recording-bar .rec-time{font-variant-numeric:tabular-nums;font-family:var(--font-mono)}
+
+/* Direction-specific theme vars — set dynamically */
+.theme-0{ /* Direction A: Amber Minimal */
+  --dir-bg: #faf8f5;
+  --dir-surface: #ffffff;
+  --dir-text: #2c2416;
+  --dir-text2: #9b8c76;
+  --dir-accent: #d4942b;
+  --dir-accent-text: #ffffff;
+  --dir-accent-shadow: rgba(212,148,43,.35);
+  --dir-accent-rgb: 212,148,43;
+  --dir-border: #e8e2d6;
+  --dir-bubble-ai: #f5f1ea;
+  --dir-bubble-r: 16px;
+  --dir-bubble-point: 4px;
+  --dir-sat-bg: #faf8f5;
+  --dir-sat-border: #e8e2d6;
+  --dir-sat-active: #f0ebe0;
+  --dir-font: var(--font-sans);
+}
+.theme-1{ /* Direction B: Midnight Pro */
+  --dir-bg: #0f1117;
+  --dir-surface: #161822;
+  --dir-text: #e4e6ef;
+  --dir-text2: #6b7084;
+  --dir-accent: #5eead4;
+  --dir-accent-text: #0f1117;
+  --dir-accent-shadow: rgba(94,234,212,.25);
+  --dir-accent-rgb: 94,234,212;
+  --dir-border: #232636;
+  --dir-bubble-ai: #1a1d2b;
+  --dir-bubble-r: 18px;
+  --dir-bubble-point: 6px;
+  --dir-sat-bg: #161822;
+  --dir-sat-border: #2a2d3d;
+  --dir-sat-active: #1e2133;
+  --dir-font: var(--font-sans);
+}
+.theme-2{ /* Direction C: Botanical Fresh */
+  --dir-bg: #f7faf6;
+  --dir-surface: #ffffff;
+  --dir-text: #1a2e1a;
+  --dir-text2: #7a8e7a;
+  --dir-accent: #3b8c4a;
+  --dir-accent-text: #ffffff;
+  --dir-accent-shadow: rgba(59,140,74,.3);
+  --dir-accent-rgb: 59,140,74;
+  --dir-border: #dce8db;
+  --dir-bubble-ai: #eef5ec;
+  --dir-bubble-r: 20px;
+  --dir-bubble-point: 6px;
+  --dir-sat-bg: #f7faf6;
+  --dir-sat-border: #dce8db;
+  --dir-sat-active: #e7f0e4;
+  --dir-font: var(--font-sans);
+}
+
+/* Active theme */
+.phone-frame{color:var(--dir-text);font-family:var(--dir-font)}
+
+.direction-selector{
+  display: flex;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.dir-btn{
+  padding: 6px 12px;
+  border-radius: 16px;
+  border: 1px solid #444;
+  background: #222;
+  color: #999;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+  font-family: var(--font-sans);
+}
+.dir-btn.active{background:#fff;color:#000;border-color:#fff}
+.dir-btn:hover{border-color:#777}
+
+.size-label{font-size:10px;color:#555;text-align:center;margin-top:2px}
+</style>
+</head>
+<body>
+
+<h1>SayExpense <span>— Visual Design · 3 Directions</span></h1>
+
+<div class="theme-tabs">
+  <button class="theme-tab active" onclick="setTheme(0)" id="tt0">
+    <span class="dot" style="background:#d4942b"></span>A · Amber Minimal
+  </button>
+  <button class="theme-tab" onclick="setTheme(1)" id="tt1">
+    <span class="dot" style="background:#5eead4"></span>B · Midnight Pro
+  </button>
+  <button class="theme-tab" onclick="setTheme(2)" id="tt2">
+    <span class="dot" style="background:#3b8c4a"></span>C · Botanical Fresh
+  </button>
+</div>
+
+<div class="phone-frame theme-0" id="phone">
+  <div class="phone-notch">9:41</div>
+  <div class="phone-content" id="phoneContent">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="brand"><span class="logo-dot"></span> SayExpense</div>
+      <div class="summary">-$388.50 <span class="arrow">▾</span></div>
+    </div>
+
+    <!-- Chat Area -->
+    <div class="chat-area">
+      <div class="chat-bubble user">
+        <span class="bubble-icon">🎤</span>今朝食咗麥當勞五十蚊
+        <span class="bubble-time">09:32</span>
+      </div>
+      <div class="chat-bubble ai">
+        已記錄 ✅
+        <div class="tx-detail">
+          🍽 飲食 · 麥當勞 · <b>-$50.00</b>
+        </div>
+        <span class="bubble-time">09:32</span>
+      </div>
+      <div class="chat-bubble user">
+        <span class="bubble-icon">🎤</span>尋日增值八達通二百蚊
+        <span class="bubble-time">10:15</span>
+      </div>
+      <div class="chat-bubble ai">
+        已記錄 ✅
+        <div class="tx-detail">
+          🚌 交通 · 八達通增值 · <b>-$200.00</b>
+        </div>
+        <span class="bubble-time">10:15</span>
+      </div>
+      <div class="chat-bubble user">
+        <span class="bubble-icon">📷</span>影咗張百佳收據
+        <span class="bubble-time">14:08</span>
+      </div>
+      <div class="chat-bubble ai">
+        已記錄 ✅
+        <div class="tx-detail">
+          🛒 購物 · 百佳超市 · <b>-$138.50</b>
+        </div>
+        <span class="bubble-time">14:08</span>
+      </div>
+    </div>
+
+    <!-- Recording Bar (hidden by default) -->
+    <div class="recording-bar" id="recBar">
+      <span class="rec-dot"></span>
+      錄音中 <span class="rec-time" id="recTime">0:03</span>
+    </div>
+
+    <!-- Radial Dial -->
+    <div class="radial-dock">
+      <div class="radial-ring">
+        <button class="radial-sat top" title="影收據">📷</button>
+        <button class="radial-sat right" title="上載檔案">📄</button>
+        <button class="radial-sat bottom" title="手動輸入">⌨️</button>
+        <button class="radial-sat left" title="相簿">🖼️</button>
+        <button class="radial-center" id="micBtn" onclick="toggleRecording()">🎤</button>
+      </div>
+    </div>
+  </div>
+  <div class="phone-homebar"></div>
+</div>
+
+<div class="size-label">iPhone 15 Pro · 393×852 @3x · 3 視覺方向（同一結構，唔同設計系統）</div>
+
+<script>
+let currentTheme = 0;
+let isRecording = false;
+let recTimer = null;
+let recSeconds = 0;
+
+function setTheme(n){
+  currentTheme = n;
+  const phone = document.getElementById('phone');
+  phone.className = 'phone-frame theme-' + n;
+  document.querySelectorAll('.theme-tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+}
+
+function toggleRecording(){
+  isRecording = !isRecording;
+  const mic = document.getElementById('micBtn');
+  const bar = document.getElementById('recBar');
+  const timeEl = document.getElementById('recTime');
+
+  if(isRecording){
+    mic.classList.add('recording');
+    mic.textContent = '⏹';
+    bar.classList.add('active');
+    recSeconds = 0;
+    updateTime();
+    recTimer = setInterval(()=>{
+      recSeconds++;
+      updateTime();
+    },1000);
+  } else {
+    mic.classList.remove('recording');
+    mic.textContent = '🎤';
+    bar.classList.remove('active');
+    clearInterval(recTimer);
+    recTimer = null;
+  }
+}
+
+function updateTime(){
+  const m = Math.floor(recSeconds/60);
+  const s = recSeconds % 60;
+  document.getElementById('recTime').textContent = m + ':' + String(s).padStart(2,'0');
+}
+</script>
+
+</body>
+</html>

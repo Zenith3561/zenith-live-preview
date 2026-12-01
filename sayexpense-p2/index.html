@@ -23,6 +23,27 @@
         flex: 1;
       }
     </style>
+    <!-- Web polyfill: mock ExpoSQLite native module (no native SQLite on web) -->
+    <script>
+      globalThis.expo = globalThis.expo || {};
+      globalThis.expo.modules = globalThis.expo.modules || {};
+      globalThis.expo.modules.ExpoSQLite = {
+        openDatabaseAsync: function(name) {
+          console.warn('[ExpoSQLite mock] openDatabaseAsync(' + name + ')');
+          return Promise.resolve({
+            execAsync: function() { return Promise.resolve(); },
+            getAllAsync: function() { return Promise.resolve([]); },
+            runAsync: function() { return Promise.resolve(); },
+            prepareAsync: function() {
+              return { executeAsync: function() { return Promise.resolve(); }, finalizeAsync: function() {} };
+            },
+            closeAsync: function() { return Promise.resolve(); },
+            deleteAsync: function() { return Promise.resolve(); },
+          });
+        },
+        deleteDatabaseAsync: function(name) { return Promise.resolve(); },
+      };
+    </script>
   </head>
 
   <body>

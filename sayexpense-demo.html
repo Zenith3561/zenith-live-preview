@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-HK" data-theme="amber">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>SayExpense — 18-Screen Demo (Amber + Botanical)</title>
+<style>
+/* ═══════════════ AMBER MINIMAL THEME (default) ═══════════════ */
+:root {
+  --amber-900: #2D2015; --amber-800: #4A3522; --amber-700: #6B4D30;
+  --amber-600: #8C653D; --amber-500: #C8872B; --amber-400: #D4953A;
+  --amber-300: #E0A84D; --amber-200: #F0CD8A; --amber-100: #F8E5C0;
+  --amber-50: #FCF3E2;
+  --ivory: #FDF9F2; --ivory-light: #FFFBF7; --ivory-dark: #F5EFE4;
+  --white: #FFFFFF; --surface: #FFFDF9;
+  --text-primary: #2D2015; --text-secondary: #5C4430; --text-tertiary: #8C7358;
+  --text-muted: #B8A590;
+  --success: #6B8E5A; --success-bg: #EDF5E8;
+  --error: #C4553A; --error-bg: #FDF0EC;
+  --warn: #D4953A; --warn-bg: #FDF5E8;
+  --shadow-sm: 0 1px 3px rgba(45,32,21,0.06);
+  --shadow-md: 0 4px 12px rgba(45,32,21,0.08);
+  --shadow-lg: 0 8px 30px rgba(45,32,21,0.10);
+  --shadow-glow: 0 0 0 3px rgba(212,149,58,0.18);
+  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --radius-xl: 28px;
+  --radius-full: 9999px;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', sans-serif;
+  --font-mono: 'SF Mono', 'Menlo', 'Consolas', monospace;
+  --btn-primary-bg: var(--amber-500);
+  --btn-primary-hover: var(--amber-600);
+  --btn-primary-shadow: 0 2px 8px rgba(200,135,43,0.3);
+  --accent-light: var(--amber-100);
+  --accent-border: var(--amber-300);
+  --accent-surface: var(--amber-50);
+  --dial-gradient: radial-gradient(circle,var(--amber-100) 0%,var(--amber-50) 60%,transparent 100%);
+  --dial-shadow: 0 0 40px rgba(212,149,58,0.15);
+  --dial-center-bg: var(--amber-500);
+  --tab-active-color: var(--amber-500);
+  --page-bg: var(--ivory);
+  --phone-shadow: var(--shadow-lg);
+  --phone-radius: 36px;
+}
+
+/* ═══════════════ BOTANICAL FRESH THEME ═══════════════ */
+:root[data-theme="botanical"] {
+  --amber-900: #2D332D; --amber-800: #3D4A3D; --amber-700: #4F604F;
+  --amber-600: #5C7A55; --amber-500: #7D9B76; --amber-400: #8FA88C;
+  --amber-300: #A3B899; --amber-200: #C5D5C0; --amber-100: #DCE8D8;
+  --amber-50: #F0F5ED;
+  --ivory: #FAFAF8; --ivory-light: #FDFDFB; --ivory-dark: #EEF0EB;
+  --white: #FFFFFF; --surface: #FDFEFC;
+  --text-primary: #2D332D; --text-secondary: #4A524A; --text-tertiary: #7A827A;
+  --text-muted: #A8B0A8;
+  --success: #5C9A6B; --success-bg: #EDF5EF;
+  --error: #C46B5A; --error-bg: #FDF2EF;
+  --warn: #B8953A; --warn-bg: #FDF8ED;
+  --shadow-sm: 0 1px 3px rgba(45,51,45,0.05);
+  --shadow-md: 0 4px 12px rgba(45,51,45,0.06);
+  --shadow-lg: 0 8px 30px rgba(45,51,45,0.08);
+  --shadow-glow: 0 0 0 3px rgba(125,155,118,0.22);
+  --radius-sm: 10px; --radius-md: 16px; --radius-lg: 24px; --radius-xl: 32px;
+  --radius-full: 9999px;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', sans-serif;
+  --font-mono: 'SF Mono', 'Menlo', 'Consolas', monospace;
+  --btn-primary-bg: var(--amber-500);
+  --btn-primary-hover: var(--amber-600);
+  --btn-primary-shadow: 0 2px 10px rgba(125,155,118,0.35);
+  --accent-light: var(--amber-100);
+  --accent-border: var(--amber-300);
+  --accent-surface: var(--amber-50);
+  --dial-gradient: radial-gradient(circle,var(--amber-100) 0%,var(--amber-50) 60%,transparent 100%);
+  --dial-shadow: 0 0 50px rgba(125,155,118,0.18);
+  --dial-center-bg: var(--amber-500);
+  --tab-active-color: var(--amber-500);
+  --page-bg: #EEF2EB;
+  --phone-shadow: 0 8px 32px rgba(45,51,45,0.12);
+  --phone-radius: 40px;
+}
+
+/* ═══════════════ RESET + LAYOUT ═══════════════ */
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--page-bg);color:var(--text-primary);-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;justify-content:center;align-items:center;gap:20px;padding:20px}
+
+/* ═══════════════ THEME TOGGLE ═══════════════ */
+.theme-bar{position:fixed;top:16px;left:50%;transform:translateX(-50%);display:flex;gap:0;background:var(--white);border-radius:var(--radius-full);box-shadow:var(--shadow-md);z-index:100;overflow:hidden;border:2px solid var(--ivory-dark)}
+.theme-opt{padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text-tertiary);font-family:var(--font);transition:all .2s;white-space:nowrap}
+.theme-opt.active{background:var(--btn-primary-bg);color:white}
+.theme-opt:hover:not(.active){color:var(--text-primary)}
+
+/* ═══════════════ SCREEN NAV PANEL ═══════════════ */
+.nav-panel{width:200px;max-height:80vh;overflow-y:auto;background:var(--white);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:8px;flex-shrink:0;position:sticky;top:60px}
+.nav-panel::-webkit-scrollbar{width:4px}
+.nav-panel::-webkit-scrollbar-thumb{background:var(--ivory-dark);border-radius:2px}
+.nav-title{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;padding:8px 10px 4px}
+.nav-item{display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:transparent;font-size:12px;font-weight:500;color:var(--text-secondary);cursor:pointer;border-radius:var(--radius-sm);font-family:var(--font);transition:all .12s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-item:hover{background:var(--ivory-dark)}
+.nav-item.active{background:var(--accent-light);color:var(--amber-800);font-weight:700}
+.nav-divider{height:1px;background:var(--ivory-dark);margin:4px 8px}
+
+/* ═══════════════ PHONE FRAME ═══════════════ */
+.phone{width:390px;height:844px;background:var(--white);border-radius:var(--phone-radius);box-shadow:var(--phone-shadow);overflow:hidden;position:relative;display:flex;flex-direction:column;flex-shrink:0}
+.phone-header{height:54px;background:var(--ivory-light);display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--ivory-dark);flex-shrink:0}
+.phone-header .time{font-size:15px;font-weight:600;color:var(--text-primary)}
+.phone-header .icons{display:flex;gap:6px;align-items:center}
+.phone-header .icons span{font-size:12px;color:var(--text-tertiary)}
+.phone-body{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.phone-body::-webkit-scrollbar{width:0}
+
+/* ═══════════════ SCREENS ═══════════════ */
+.screen{display:none;flex-direction:column;min-height:100%;padding:20px 20px 100px}
+.screen.active{display:flex}
+
+/* ═══════════════ COMPONENTS ═══════════════ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:var(--radius-md);font-size:15px;font-weight:600;border:none;cursor:pointer;transition:all .2s;font-family:var(--font);white-space:nowrap}
+.btn-primary{background:var(--btn-primary-bg);color:white;box-shadow:var(--btn-primary-shadow)}
+.btn-primary:hover{background:var(--btn-primary-hover);transform:translateY(-1px)}
+.btn-primary:active{transform:translateY(0)}
+.btn-secondary{background:var(--ivory-dark);color:var(--text-primary)}
+.btn-secondary:hover{background:var(--amber-100)}
+.btn-ghost{background:transparent;color:var(--amber-500)}
+.btn-danger{background:var(--error-bg);color:var(--error)}
+.btn-danger:hover{background:var(--error);color:white}
+.btn-sm{padding:8px 16px;font-size:13px;border-radius:var(--radius-sm)}
+.btn-lg{padding:16px 32px;font-size:17px;border-radius:var(--radius-lg)}
+.btn-block{width:100%}
+.btn:disabled{opacity:0.4;pointer-events:none}
+.card{background:var(--white);border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-sm);border:1px solid var(--ivory-dark)}
+.card-amber{background:linear-gradient(135deg,var(--amber-50),var(--ivory-light));border:1px solid var(--amber-100)}
+.input{width:100%;padding:12px 16px;border:1.5px solid var(--ivory-dark);border-radius:var(--radius-sm);font-size:15px;font-family:var(--font);background:var(--white);color:var(--text-primary);transition:border .2s}
+.input:focus{outline:none;border-color:var(--amber-400);box-shadow:var(--shadow-glow)}
+.input-lg{font-size:28px;font-weight:700;text-align:center;padding:16px}
+.label{font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;display:block}
+.chip{display:inline-flex;align-items:center;padding:6px 14px;border-radius:var(--radius-full);font-size:13px;font-weight:500;background:var(--ivory-dark);color:var(--text-secondary);cursor:pointer;transition:all .2s;border:1.5px solid transparent}
+.chip.active{background:var(--amber-100);color:var(--amber-800);border-color:var(--amber-300)}
+.chip-grid{display:flex;flex-wrap:wrap;gap:8px}
+.toast{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);background:var(--amber-800);color:white;padding:10px 20px;border-radius:var(--radius-full);font-size:13px;font-weight:500;box-shadow:var(--shadow-md);z-index:100;animation:toastIn .3s ease;pointer-events:none}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.tab-bar{position:absolute;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--ivory-dark);display:flex;padding:6px 8px 20px;justify-content:space-around;z-index:10;backdrop-filter:blur(10px)}
+.tab-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px 12px;border-radius:var(--radius-sm);transition:all .2s;border:none;background:none;font-family:var(--font)}
+.tab-item .tab-icon{font-size:22px;line-height:1}
+.tab-item .tab-label{font-size:10px;font-weight:500;color:var(--text-tertiary)}
+.tab-item.active .tab-label{color:var(--tab-active-color);font-weight:700}
+.radial-dial{width:180px;height:180px;border-radius:50%;background:var(--dial-gradient);display:flex;align-items:center;justify-content:center;position:relative;box-shadow:var(--dial-shadow);cursor:pointer;transition:all .3s}
+.radial-dial:active{transform:scale(0.96);box-shadow:0 0 20px rgba(125,155,118,0.25)}
+.radial-dial .dial-center{width:64px;height:64px;border-radius:50%;background:var(--dial-center-bg);display:flex;align-items:center;justify-content:center;font-size:28px;color:white;box-shadow:0 4px 16px rgba(200,135,43,0.4)}
+.radial-dial .dial-ring{position:absolute;inset:8px;border-radius:50%;border:2px dashed var(--amber-300);animation:spin 20s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.chat-bubble{max-width:80%;padding:12px 16px;border-radius:var(--radius-lg);font-size:14px;line-height:1.5;margin-bottom:8px}
+.chat-bubble.user{background:var(--amber-500);color:white;align-self:flex-end;border-bottom-right-radius:4px}
+.chat-bubble.ai{background:var(--ivory-dark);color:var(--text-primary);align-self:flex-start;border-bottom-left-radius:4px}
+.skeleton{background:linear-gradient(90deg,var(--ivory-dark) 25%,var(--ivory) 50%,var(--ivory-dark) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:var(--radius-sm)}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:var(--radius-full);background:var(--error);color:white;font-size:11px;font-weight:700;padding:0 6px}
+.low-confidence{border:2px solid var(--warn)!important;background:var(--warn-bg)!important}
+.confidence-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;border-radius:var(--radius-full);background:var(--warn-bg);color:var(--warn);font-weight:600}
+.dots{display:flex;gap:8px;justify-content:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--amber-200);transition:all .3s}
+.dot.active{background:var(--amber-500);width:24px;border-radius:4px}
+.progress-bar{height:4px;background:var(--ivory-dark);border-radius:2px;overflow:hidden}
+.progress-bar-fill{height:100%;background:var(--amber-500);border-radius:2px;transition:width .5s}
+.text-center{text-align:center}.text-right{text-align:right}
+.text-sm{font-size:13px}.text-xs{font-size:11px}.text-lg{font-size:17px}.text-xl{font-size:22px}.text-2xl{font-size:32px}
+.font-bold{font-weight:700}.font-mono{font-family:var(--font-mono)}
+.mt-1{margin-top:4px}.mt-2{margin-top:8px}.mt-3{margin-top:12px}.mt-4{margin-top:16px}.mt-6{margin-top:24px}.mt-8{margin-top:32px}
+.mb-2{margin-bottom:8px}.mb-4{margin-bottom:16px}.mb-6{margin-bottom:24px}
+.pt-4{padding-top:16px}.pb-4{padding-bottom:16px}
+.flex{display:flex}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:8px}.gap-3{gap:12px}.gap-4{gap:16px}
+.w-full{width:100%}
+.color-amber{color:var(--amber-500)}.color-green{color:var(--success)}.color-red{color:var(--error)}.color-muted{color:var(--text-tertiary)}
+.txn-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--ivory-dark);cursor:pointer;transition:background .15s}
+.txn-row:hover{background:var(--ivory-light);margin:0 -20px;padding-left:20px;padding-right:20px}
+.txn-icon{width:40px;height:40px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.txn-icon.food{background:#FDF0E0;color:var(--amber-500)}
+.txn-icon.transport{background:#E8F0F8;color:#4A7DA8}
+.txn-icon.shopping{background:#F0E8F8;color:#7A5DA0}
+.txn-icon.entertain{background:#E8F8F0;color:#5D9A7A}
+.txn-detail{flex:1;min-width:0}
+.txn-merchant{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txn-cat{font-size:12px;color:var(--text-tertiary)}
+.txn-amount{text-align:right;flex-shrink:0}
+.txn-amount .val{font-weight:700;font-size:16px}
+.txn-amount .date{font-size:11px;color:var(--text-muted)}
+.month-header{font-size:13px;font-weight:700;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.5px;padding:8px 0}
+.source-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 10px;border-radius:var(--radius-full);font-weight:600}
+.source-voice{background:#E0F0FF;color:#3A6DA8}
+.source-ocr{background:#E8F8F0;color:#5D9A7A}
+.source-manual{background:var(--ivory-dark);color:var(--text-tertiary)}
+.plan-card{border:2px solid var(--ivory-dark);border-radius:var(--radius-lg);padding:20px;text-align:center;cursor:pointer;transition:all .2s;flex:1}
+.plan-card:hover{border-color:var(--amber-300)}
+.plan-card.featured{border-color:var(--amber-500);background:var(--amber-50);box-shadow:var(--shadow-md)}
+.plan-card .plan-name{font-weight:700;font-size:16px}
+.plan-card .plan-price{font-size:28px;font-weight:800;color:var(--amber-600);margin:8px 0}
+.plan-card .plan-period{font-size:12px;color:var(--text-muted)}
+.plan-card .plan-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--amber-500);color:white;padding:3px 12px;border-radius:var(--radius-full);font-size:11px;font-weight:700}
+.modal-overlay{position:absolute;inset:0;background:rgba(45,32,21,0.4);display:flex;align-items:center;justify-content:center;z-index:50;backdrop-filter:blur(2px)}
+.modal{background:var(--white);border-radius:var(--radius-lg);padding:24px;width:calc(100% - 48px);max-width:320px;box-shadow:var(--shadow-lg);text-align:center}
+.splash-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:16px}
+.splash-icon{width:80px;height:80px;border-radius:var(--radius-xl);background:linear-gradient(135deg,var(--amber-500),var(--amber-300));display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 8px 32px rgba(200,135,43,0.3)}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;text-align:center;gap:16px;color:var(--text-tertiary)}
+.empty-state .empty-icon{font-size:48px;opacity:.5}
+.bottom-sheet{position:absolute;bottom:0;left:0;right:0;background:var(--white);border-radius:var(--radius-lg) var(--radius-lg) 0 0;padding:24px 20px 36px;box-shadow:var(--shadow-lg);z-index:40;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.onboard-slide{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:24px;min-height:500px}
+.onboard-icon{font-size:72px}
+.pulse-mic{animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(212,149,58,0.4)}50%{box-shadow:0 0 0 20px rgba(212,149,58,0)}}
+.month-summary-bar{background:var(--amber-50);border-radius:var(--radius-md);padding:16px;display:flex;justify-content:space-around;text-align:center}
+.switch-track{width:44px;height:26px;border-radius:13px;background:var(--ivory-dark);cursor:pointer;position:relative;transition:background .2s}
+.switch-track.on{background:var(--amber-500)}
+.switch-thumb{width:22px;height:22px;border-radius:50%;background:white;position:absolute;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.switch-track.on .switch-thumb{left:20px}
+.perm-dialog{background:var(--white);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-lg);text-align:center;max-width:280px}
+
+/* ═══════════════ RESPONSIVE ═══════════════ */
+@media(max-width:820px){body{flex-direction:column;padding:60px 12px 12px}.nav-panel{width:100%;max-height:auto;position:static;display:flex;flex-wrap:wrap;gap:4px;padding:6px;overflow-y:visible}.nav-title{display:none}.nav-divider{display:none}.nav-item{width:auto;font-size:11px;padding:5px 8px;border-radius:var(--radius-full);border:1px solid var(--ivory-dark)}.nav-item.active{border-color:var(--amber-300)}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ THEME TOGGLE ═══════════════ -->
+<div class="theme-bar" id="theme-bar">
+  <button class="theme-opt active" data-theme="amber" onclick="setTheme('amber')" id="thm-amber">🟠 Amber</button>
+  <button class="theme-opt" data-theme="botanical" onclick="setTheme('botanical')" id="thm-botanical">🌿 Botanical</button>
+</div>
+
+<!-- ═══════════════ SCREEN NAV PANEL ═══════════════ -->
+<div class="nav-panel" id="nav-panel">
+  <div class="nav-title">📱 全部畫面（20）</div>
+  <button class="nav-item" data-screen="scr-a1-splash" data-hash="splash">✦ Splash 啟動</button>
+  <button class="nav-item" data-screen="scr-a2-onboarding" data-hash="onboarding">✦ Onboarding 引導</button>
+  <button class="nav-item" data-screen="scr-a3-perms" data-hash="perms">✦ 權限提示</button>
+  <div class="nav-divider"></div>
+  <button class="nav-item" data-screen="scr-b1-home" data-hash="home">🏠 主頁</button>
+  <button class="nav-item" data-screen="scr-b3-camera" data-hash="camera">📷 影收據</button>
+  <button class="nav-item" data-screen="scr-b4-album" data-hash="album">🖼️ 相簿/PDF</button>
+  <button class="nav-item" data-screen="scr-b5-manual" data-hash="manual">⌨️ 手動記帳</button>
+  <button class="nav-item" data-screen="scr-b6-review" data-hash="review">🔍 核對</button>
+  <button class="nav-item" data-screen="scr-b7-drafts" data-hash="drafts">📝 草稿</button>
+  <div class="nav-divider"></div>
+  <button class="nav-item" data-screen="scr-c1-list" data-hash="list">📋 交易列表</button>
+  <button class="nav-item" data-screen="scr-c2-detail" data-hash="detail">📄 交易詳情</button>
+  <button class="nav-item" data-screen="scr-c3-edit" data-hash="edit">✏️ 編輯交易</button>
+  <button class="nav-item" data-screen="scr-c4-monthly" data-hash="monthly">📊 月結</button>
+  <div class="nav-divider"></div>
+  <button class="nav-item" data-screen="scr-d1-settings" data-hash="settings">⚙️ 設定</button>
+  <button class="nav-item" data-screen="scr-d2-privacy" data-hash="privacy">🔒 私隱政策</button>
+  <button class="nav-item" data-screen="scr-d3-delete" data-hash="delete">🗑️ 刪除確認</button>
+  <div class="nav-divider"></div>
+  <button class="nav-item" data-screen="scr-e1-paywall" data-hash="paywall">⭐ 付費牆</button>
+  <button class="nav-item" data-screen="scr-e2-quota" data-hash="quota">📊 額度用盡</button>
+  <button class="nav-item" data-screen="scr-f1-export" data-hash="export">📤 匯出</button>
+  <div class="nav-divider"></div>
+  <button class="nav-item" data-screen="scr-g1-empty-c1" data-hash="empty">📭 空狀態</button>
+</div>
+
+<!-- ═══════════════ PHONE FRAME ═══════════════ -->
+<div class="phone" id="phone">
+  <div class="phone-header">
+    <span class="time" id="phone-time">9:41</span>
+    <span class="icons"><span>●●●●○</span><span>WiFi</span></span>
+  </div>
+
+  <div class="phone-body" id="phone-body">
+
+    <!-- A1: SPLASH -->
+    <div class="screen active" id="scr-a1-splash">
+      <div class="splash-screen">
+        <div class="splash-icon">💬</div>
+        <div class="text-xl font-bold">SayExpense</div>
+        <div class="text-sm color-muted">講一句，記好數</div>
+        <div class="mt-4 skeleton" style="width:120px;height:4px;border-radius:2px"></div>
+      </div>
+    </div>
+
+    <!-- A2: ONBOARDING -->
+    <div class="screen" id="scr-a2-onboarding">
+      <div id="onboard-slides" style="flex:1;display:flex;overflow:hidden">
+        <div class="onboard-slide" id="ob-slide-0" style="min-width:100%">
+          <div class="onboard-icon">🎤</div>
+          <div class="text-xl font-bold">講嘢就記帳</div>
+          <div class="text-sm color-muted" style="max-width:260px">用廣東話講一句「今朝食麥當勞五十蚊」就自動記好</div>
+        </div>
+        <div class="onboard-slide" id="ob-slide-1" style="min-width:100%">
+          <div class="onboard-icon">📷</div>
+          <div class="text-xl font-bold">影收據自動入帳</div>
+          <div class="text-sm color-muted" style="max-width:260px">影張單就認到商戶、金額、日期。支援 PDF 上載</div>
+        </div>
+        <div class="onboard-slide" id="ob-slide-2" style="min-width:100%">
+          <div class="onboard-icon">🔒</div>
+          <div class="text-xl font-bold">資料你拥有</div>
+          <div class="text-sm color-muted" style="max-width:260px">唔使註冊、本機保存、可匯出 CSV＋收據圖</div>
+          <div class="dots mt-6"><span class="dot"></span><span class="dot"></span><span class="dot active"></span></div>
+          <button class="btn btn-primary btn-lg mt-6" onclick="navigate('scr-b1-home')">開始使用</button>
+        </div>
+      </div>
+      <div class="dots mb-4" style="justify-content:center" id="ob-dots">
+        <span class="dot active"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+    </div>
+
+    <!-- A3: PERMISSIONS -->
+    <div class="screen" id="scr-a3-perms" style="align-items:center;justify-content:center">
+      <div class="perm-dialog">
+        <div style="font-size:40px;margin-bottom:12px">🎤</div>
+        <div class="font-bold mb-2">Allow "SayExpense" to access your microphone?</div>
+        <div class="text-sm color-muted mb-4">Used for voice-to-text expense recording. Audio is processed on-device when possible.</div>
+        <button class="btn btn-primary btn-block mb-2" onclick="toastShow('✅ 咪高峰權限已允許');navigate('scr-b1-home')">Allow</button>
+        <button class="btn btn-ghost btn-block text-sm" onclick="toastShow('⚠️ 咪高峰權限被拒');navigate('scr-b1-home')">Don't Allow</button>
+      </div>
+    </div>
+
+    <!-- B1: HOME -->
+    <div class="screen" id="scr-b1-home" style="padding-bottom:160px">
+      <div class="card-amber flex justify-between items-center" style="padding:12px 16px;cursor:pointer" onclick="navigate('scr-c4-monthly')">
+        <div><span class="text-xs color-muted">本月 (12月)</span><br><span class="font-bold">支出 $3,240</span></div>
+        <div class="text-right"><span class="text-xs color-muted">收入</span><br><span class="font-bold color-green">$18,000</span></div>
+        <span style="font-size:12px;color:var(--text-muted)">›</span>
+      </div>
+      <div class="mt-4 flex flex-col gap-2" style="flex:1">
+        <div class="chat-bubble ai">👋 講一句就記好數！例如：「今日午餐食咗碗雲吞麵四十蚊」</div>
+        <div id="chat-stream">
+          <div class="chat-bubble user mb-1">今朝 Starbucks 買咗杯 latte $42</div>
+          <div class="card" style="background:var(--amber-50);border:1px solid var(--amber-200);margin-bottom:8px">
+            <div class="flex justify-between items-center mb-2"><span class="text-sm font-bold">☕ Starbucks</span><span class="confidence-tag">✓ 高信心</span></div>
+            <div class="flex justify-between items-center"><span class="text-sm color-muted">飲食 · 今日</span><span class="font-bold color-red">-$42.00</span></div>
+            <div class="flex gap-2 mt-2"><button class="btn btn-sm btn-primary" onclick="toastShow('✅ 已記帳！')">確認入帳</button><button class="btn btn-sm btn-ghost" onclick="navigate('scr-b6-review')">修改 ›</button></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:center;margin-top:auto;padding:20px 0">
+        <div class="radial-dial pulse-mic" onclick="handleMicTap()" id="main-dial">
+          <div class="dial-ring"></div>
+          <div class="dial-center">🎤</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:center;gap:20px;margin-top:-30px">
+        <button class="btn btn-sm btn-secondary" onclick="navigate('scr-b3-camera')" style="border-radius:50%;width:44px;height:44px;padding:0">📷</button>
+        <button class="btn btn-sm btn-secondary" onclick="navigate('scr-b4-album')" style="border-radius:50%;width:44px;height:44px;padding:0">📄</button>
+        <button class="btn btn-sm btn-secondary" onclick="navigate('scr-b5-manual')" style="border-radius:50%;width:44px;height:44px;padding:0">⌨️</button>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-item active" onclick="navigate('scr-b1-home')"><span class="tab-icon">💬</span><span class="tab-label">主頁</span></button>
+        <button class="tab-item" onclick="navigate('scr-c1-list')"><span class="tab-icon">📋</span><span class="tab-label">列表</span></button>
+        <button class="tab-item" onclick="navigate('scr-b7-drafts')"><span class="tab-icon">📝</span><span class="tab-label">草稿 <span class="badge" style="margin-left:2px">2</span></span></button>
+        <button class="tab-item" onclick="navigate('scr-d1-settings')"><span class="tab-icon">⚙️</span><span class="tab-label">設定</span></button>
+      </div>
+    </div>
+
+    <!-- B3: CAMERA -->
+    <div class="screen" id="scr-b3-camera" style="padding:0;background:#1a1a1a;align-items:center;justify-content:center">
+      <div style="color:white;text-align:center">
+        <div style="width:280px;height:360px;border:2px dashed rgba(255,255,255,0.3);border-radius:var(--radius-md);margin:0 auto 20px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.5);font-size:14px">📷 收據對準呢度</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:30px">
+          <button class="btn btn-ghost" style="color:white" onclick="navigate('scr-b4-album')">🖼️ 相簿</button>
+          <button style="width:64px;height:64px;border-radius:50%;border:3px solid white;background:white" onclick="toastShow('📸 已拍攝！OCR 辨識中…');setTimeout(()=>navigate('scr-b6-review'),1200)"></button>
+          <button class="btn btn-ghost" style="color:white" onclick="navigate('scr-b1-home')">✕ 關閉</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- B4: ALBUM + PDF -->
+    <div class="screen" id="scr-b4-album">
+      <div class="flex justify-between items-center mb-4"><span class="font-bold text-lg">揀收據</span><button class="btn btn-ghost btn-sm" onclick="navigate('scr-b1-home')">取消</button></div>
+      <div class="flex gap-2 mb-4">
+        <button class="chip active" id="tab-photo" onclick="switchAlbumTab('photo')">🖼️ 相片</button>
+        <button class="chip" id="tab-pdf" onclick="switchAlbumTab('pdf')">📄 PDF</button>
+      </div>
+      <div id="album-photo-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <div onclick="toastShow('📄 已揀選收據');setTimeout(()=>navigate('scr-b6-review'),800)" style="aspect-ratio:1;background:var(--ivory-dark);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer">🧾</div>
+        <div onclick="toastShow('📄 已揀選收據');setTimeout(()=>navigate('scr-b6-review'),800)" style="aspect-ratio:1;background:var(--ivory-dark);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer">🧾</div>
+        <div onclick="toastShow('📄 已揀選收據');setTimeout(()=>navigate('scr-b6-review'),800)" style="aspect-ratio:1;background:var(--ivory-dark);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer">🧾</div>
+        <div style="aspect-ratio:1;background:var(--ivory);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:28px">🍜</div>
+        <div style="aspect-ratio:1;background:var(--ivory);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:28px">🛒</div>
+        <div style="aspect-ratio:1;background:var(--ivory);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:28px">☕</div>
+      </div>
+      <div id="album-pdf-area" style="display:none;text-align:center;padding:40px">
+        <div style="font-size:48px;margin-bottom:12px">📄</div>
+        <div class="text-sm color-muted mb-4">支援 PDF 收據上載</div>
+        <button class="btn btn-primary" onclick="toastShow('📄 PDF 已上載');setTimeout(()=>navigate('scr-b6-review'),800)">揀 PDF 檔案</button>
+      </div>
+    </div>
+
+    <!-- B5: MANUAL ENTRY -->
+    <div class="screen" id="scr-b5-manual">
+      <div class="flex justify-between items-center mb-4"><span class="font-bold text-lg">手動記帳</span><button class="btn btn-ghost btn-sm" onclick="navigate('scr-b1-home')">取消</button></div>
+      <div class="flex gap-2 mb-4">
+        <button class="chip active" id="type-expense" onclick="switchType('expense')" style="flex:1;justify-content:center">💸 支出</button>
+        <button class="chip" id="type-income" onclick="switchType('income')" style="flex:1;justify-content:center">💰 收入</button>
+      </div>
+      <div class="mb-4"><span class="label">金額 (HKD)</span><input class="input input-lg" placeholder="$0.00" value="128.50" id="manual-amount"></div>
+      <div class="mb-4"><span class="label">分類</span>
+        <div class="chip-grid">
+          <span class="chip active">🍜 飲食</span><span class="chip">🚗 交通</span><span class="chip">🛒 購物</span><span class="chip">🎮 娛樂</span><span class="chip">🏠 家居</span><span class="chip">💊 醫療</span><span class="chip">📚 教育</span><span class="chip">💡 其他</span>
+        </div>
+      </div>
+      <div class="mb-4"><span class="label">商戶／用途</span><input class="input" placeholder="例：麥當勞" value="超市買餸"></div>
+      <div class="mb-4"><span class="label">日期</span><input class="input" type="date" value="2026-12-02"></div>
+      <div class="mb-4"><span class="label">備註（選填）</span><input class="input" placeholder=""></div>
+      <button class="btn btn-primary btn-block btn-lg mt-4" onclick="navigate('scr-b6-review')">繼續 → 核對</button>
+    </div>
+
+    <!-- B6: REVIEW -->
+    <div class="screen" id="scr-b6-review">
+      <div class="flex justify-between items-center mb-4"><span class="font-bold text-lg">核對記帳</span><button class="btn btn-ghost btn-sm" onclick="if(confirm('放捨呢筆？'))navigate('scr-b1-home')">放捨</button></div>
+      <div class="card-amber mb-4" style="display:flex;gap:12px;align-items:flex-start">
+        <div style="width:60px;height:60px;background:var(--ivory-dark);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">🧾</div>
+        <div style="flex:1">
+          <span class="source-badge source-ocr mb-1" style="display:inline-block">📷 OCR 辨識</span>
+          <div class="text-sm mt-1" style="color:var(--amber-600)">⚠️ 商戶名稱信心偏低，請核對</div>
+        </div>
+      </div>
+      <div class="mb-3"><span class="label">金額</span><input class="input input-lg low-confidence" value="128.50" id="review-amount"></div>
+      <div class="mb-3"><span class="label">分類</span>
+        <div class="chip-grid"><span class="chip active">🍜 飲食</span><span class="chip">🛒 購物</span><span class="chip">🚗 交通</span></div>
+      </div>
+      <div class="mb-3"><span class="label">商戶 ⚠️</span><input class="input low-confidence" value="XX超市（請核對）" id="review-merchant"></div>
+      <div class="mb-3"><span class="label">日期</span><input class="input" type="date" value="2026-12-02"></div>
+      <div class="mb-3"><span class="label">備註</span><input class="input" placeholder="（選填）"></div>
+      <div class="flex gap-2 mt-4">
+        <button class="btn btn-primary btn-block" style="flex:2" onclick="toastShow('✅ 已記帳！');setTimeout(()=>navigate('scr-b1-home'),600)">確認入帳</button>
+        <button class="btn btn-secondary btn-block" style="flex:1" onclick="toastShow('📝 已儲存草稿');setTimeout(()=>navigate('scr-b1-home'),600)">儲存草稿</button>
+      </div>
+    </div>
+
+    <!-- B7: DRAFTS -->
+    <div class="screen" id="scr-b7-drafts">
+      <div class="flex justify-between items-center mb-4"><span class="font-bold text-lg">草稿</span><button class="btn btn-ghost btn-sm" onclick="navigate('scr-b1-home')">完成</button></div>
+      <div id="drafts-list">
+        <div class="card flex justify-between items-center mb-2" style="cursor:pointer" onclick="navigate('scr-b6-review')">
+          <div><span class="source-badge source-ocr">📷 OCR</span> <span class="text-sm ml-1">XX超市</span></div>
+          <div><span class="font-bold color-red">$128.50</span> <span class="text-xs color-muted ml-2">2 小時前</span></div>
+        </div>
+        <div class="card flex justify-between items-center mb-2" style="cursor:pointer" onclick="navigate('scr-b6-review')">
+          <div><span class="source-badge source-voice">🎤 語音</span> <span class="text-sm ml-1">的士 $35</span></div>
+          <div><span class="font-bold color-red">$35.00</span> <span class="text-xs color-muted ml-2">5 小時前</span></div>
+        </div>
+      </div>
+      <div class="empty-state mt-8" id="drafts-empty" style="display:none">
+        <div class="empty-icon">📝</div>
+        <div>冇未完成嘅記帳</div>
+      </div>
+    </div>
+
+    <!-- C1: LIST -->
+    <div class="screen" id="scr-c1-list">
+      <div class="flex gap-2 mb-4"><input class="input" placeholder="🔍 搜尋交易…" style="flex:1"><button class="btn btn-sm btn-secondary">篩選</button></div>
+      <div class="month-summary-bar mb-4" style="cursor:pointer" onclick="navigate('scr-c4-monthly')">
+        <div><div class="text-xs color-muted">本月支出</div><div class="font-bold color-red">$3,240</div></div>
+        <div><div class="text-xs color-muted">本月收入</div><div class="font-bold color-green">$18,000</div></div>
+        <div><div class="text-xs color-muted">淨額</div><div class="font-bold">+$14,760</div></div>
+        <span style="font-size:12px;color:var(--text-muted);align-self:center">›</span>
+      </div>
+      <div class="month-header">2026 年 12 月</div>
+      <div class="txn-row" onclick="navigate('scr-c2-detail')"><div class="txn-icon food">🍜</div><div class="txn-detail"><div class="txn-merchant">XX超市</div><div class="txn-cat">飲食 · OCR</div></div><div class="txn-amount"><div class="val color-red">-$128.50</div><div class="date">12/02</div></div></div>
+      <div class="txn-row" onclick="navigate('scr-c2-detail')"><div class="txn-icon transport">🚗</div><div class="txn-detail"><div class="txn-merchant">的士</div><div class="txn-cat">交通 · 語音</div></div><div class="txn-amount"><div class="val color-red">-$35.00</div><div class="date">12/01</div></div></div>
+      <div class="txn-row" onclick="navigate('scr-c2-detail')"><div class="txn-icon shopping">☕</div><div class="txn-detail"><div class="txn-merchant">Starbucks</div><div class="txn-cat">飲食 · 語音</div></div><div class="txn-amount"><div class="val color-red">-$42.00</div><div class="date">12/01</div></div></div>
+      <div class="month-header mt-4">2026 年 11 月</div>
+      <div class="txn-row"><div class="txn-icon entertain">🎮</div><div class="txn-detail"><div class="txn-merchant">Netflix</div><div class="txn-cat">娛樂 · 手動</div></div><div class="txn-amount"><div class="val color-red">-$78.00</div><div class="date">11/28</div></div></div>
+      <div class="tab-bar">
+        <button class="tab-item" onclick="navigate('scr-b1-home')"><span class="tab-icon">💬</span><span class="tab-label">主頁</span></button>
+        <button class="tab-item active" onclick="navigate('scr-c1-list')"><span class="tab-icon">📋</span><span class="tab-label">列表</span></button>
+        <button class="tab-item" onclick="navigate('scr-b7-drafts')"><span class="tab-icon">📝</span><span class="tab-label">草稿</span></button>
+        <button class="tab-item" onclick="navigate('scr-d1-settings')"><span class="tab-icon">⚙️</span><span class="tab-label">設定</span></button>
+      </div>
+    </div>
+
+    <!-- C2: DETAIL -->
+    <div class="screen" id="scr-c2-detail">
+      <button class="btn btn-ghost btn-sm mb-4" onclick="navigate('scr-c1-list')" style="align-self:flex-start">← 返回</button>
+      <div class="text-center mb-4"><div class="text-2xl font-bold color-red">-$128.50</div><div class="text-sm color-muted mt-1">支出</div></div>
+      <div class="card mb-3"><div style="display:flex;align-items:center;gap:12px"><div class="txn-icon food" style="width:48px;height:48px">🍜</div><div><div class="font-bold">飲食</div><div class="text-sm">XX超市</div></div></div></div>
+      <div class="card mb-3" style="display:flex;flex-direction:column;gap:12px">
+        <div class="flex justify-between"><span class="text-sm color-muted">日期</span><span class="text-sm">2026-12-02</span></div>
+        <div class="flex justify-between"><span class="text-sm color-muted">來源</span><span class="source-badge source-ocr">📷 OCR 辨識</span></div>
+        <div class="flex justify-between"><span class="text-sm color-muted">備註</span><span class="text-sm">-</span></div>
+      </div>
+      <div class="card-amber mb-3" style="display:flex;align-items:center;gap:12px;cursor:pointer" onclick="toastShow('🔍 收據全屏放大')">
+        <div style="width:60px;height:60px;background:var(--ivory-dark);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:24px">🧾</div>
+        <div><div class="text-sm font-bold">收據圖片</div><div class="text-xs color-muted">點撃放大</div></div>
+      </div>
+      <div class="flex gap-2">
+        <button class="btn btn-secondary" style="flex:1" onclick="navigate('scr-c3-edit')">✏️ 編輯</button>
+        <button class="btn btn-danger" style="flex:1" onclick="if(confirm('呢筆記錄同收據圖都會刪除，確定？')){toastShow('🗑️ 已刪除');setTimeout(()=>navigate('scr-c1-list'),600)}">🗑️ 刪除</button>
+      </div>
+    </div>
+
+    <!-- C3: EDIT -->
+    <div class="screen" id="scr-c3-edit">
+      <div class="flex justify-between items-center mb-4"><span class="font-bold text-lg">編輯交易</span><button class="btn btn-ghost btn-sm" onclick="navigate('scr-c2-detail')">取消</button></div>
+      <div class="mb-3"><span class="label">金額</span><input class="input input-lg" value="128.50"></div>
+      <div class="mb-3"><span class="label">分類</span><div class="chip-grid"><span class="chip active">🍜 飲食</span><span class="chip">🛒 購物</span><span class="chip">🚗 交通</span></div></div>
+      <div class="mb-3"><span class="label">商戶</span><input class="input" value="XX超市"></div>
+      <div class="mb-3"><span class="label">日期</span><input class="input" type="date" value="2026-12-02"></div>
+      <div class="mb-3"><span class="label">備註</span><input class="input"></div>
+      <button class="btn btn-primary btn-block btn-lg mt-4" onclick="toastShow('✅ 已儲存');setTimeout(()=>navigate('scr-c2-detail'),600)">儲存變更</button>
+    </div>
+
+    <!-- C4: MONTHLY -->
+    <div class="screen" id="scr-c4-monthly">
+      <button class="btn btn-ghost btn-sm mb-4" onclick="navigate('scr-c1-list')" style="align-self:flex-start">← 返回</button>
+      <div class="flex justify-between items-center mb-4">
+        <button class="btn btn-sm btn-secondary">‹ 11月</button>
+        <span class="font-bold text-lg">2026年12月</span>
+        <button class="btn btn-sm btn-secondary" disabled>1月 ›</button>
+      </div>
+      <div class="card-amber mb-4" style="padding:20px">
+        <div style="display:flex;justify-content:space-around;text-align:center">
+          <div><div class="text-xs color-muted">總支出</div><div class="text-xl font-bold color-red">$3,405</div></div>
+          <div><div class="text-xs color-muted">總收入</div><div class="text-xl font-bold color-green">$18,000</div></div>
+          <div><div class="text-xs color-muted">淨額</div><div class="text-xl font-bold">+$14,595</div></div>
+        </div>
+      </div>
+      <div class="font-bold mb-3">分類佔比</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="flex items-center gap-2"><span style="width:24px">🍜</span><span style="width:60px;font-size:13px">飲食</span><div style="flex:1;height:20px;background:var(--ivory-dark);border-radius:4px;overflow:hidden"><div style="height:100%;width:52%;background:var(--amber-500);border-radius:4px"></div></div><span class="text-sm font-bold" style="width:56px;text-align:right">$1,780</span></div>
+        <div class="flex items-center gap-2"><span style="width:24px">🚗</span><span style="width:60px;font-size:13px">交通</span><div style="flex:1;height:20px;background:var(--ivory-dark);border-radius:4px;overflow:hidden"><div style="height:100%;width:28%;background:var(--amber-400);border-radius:4px"></div></div><span class="text-sm font-bold" style="width:56px;text-align:right">$950</span></div>
+        <div class="flex items-center gap-2"><span style="width:24px">🛒</span><span style="width:60px;font-size:13px">購物</span><div style="flex:1;height:20px;background:var(--ivory-dark);border-radius:4px;overflow:hidden"><div style="height:100%;width:12%;background:var(--amber-300);border-radius:4px"></div></div><span class="text-sm font-bold" style="width:56px;text-align:right">$400</span></div>
+        <div class="flex items-center gap-2"><span style="width:24px">🎮</span><span style="width:60px;font-size:13px">娛樂</span><div style="flex:1;height:20px;background:var(--ivory-dark);border-radius:4px;overflow:hidden"><div style="height:100%;width:8%;background:var(--amber-200);border-radius:4px"></div></div><span class="text-sm font-bold" style="width:56px;text-align:right">$275</span></div>
+      </div>
+    </div>
+
+    <!-- D1: SETTINGS -->
+    <div class="screen" id="scr-d1-settings">
+      <div class="font-bold text-lg mb-4">設定</div>
+      <div class="card-amber mb-4">
+        <div class="font-bold mb-2">本月免費額度</div>
+        <div class="flex justify-between text-sm mb-1"><span>📷 OCR</span><span>12 / 50</span></div>
+        <div class="progress-bar mb-2"><div class="progress-bar-fill" style="width:24%"></div></div>
+        <div class="flex justify-between text-sm"><span>🎤 語音</span><span>34 / 100</span></div>
+        <div class="progress-bar"><div class="progress-bar-fill" style="width:34%"></div></div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column">
+        <button class="btn btn-ghost" style="justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--ivory-dark)" onclick="toastShow('🌐 語言：繁體中文')">🌐 語言 <span class="color-muted">繁體中文 ›</span></button>
+        <button class="btn btn-ghost" style="justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--ivory-dark)" onclick="navigate('scr-e1-paywall')">⭐ 升級解鎖無限次 <span class="color-amber">›</span></button>
+        <button class="btn btn-ghost" style="justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--ivory-dark)" onclick="navigate('scr-f1-export')">📤 匯出數據 <span class="color-muted">›</span></button>
+        <button class="btn btn-ghost" style="justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--ivory-dark)" onclick="navigate('scr-d2-privacy')">🔒 私隱政策 <span class="color-muted">›</span></button>
+        <button class="btn btn-ghost" style="justify-content:space-between;padding:14px 0" onclick="navigate('scr-d3-delete')">🗑️ 刪除所有資料 <span class="color-red">›</span></button>
+      </div>
+      <div class="text-xs color-muted text-center mt-6">SayExpense v1.0 · Made in HK</div>
+      <div class="tab-bar">
+        <button class="tab-item" onclick="navigate('scr-b1-home')"><span class="tab-icon">💬</span><span class="tab-label">主頁</span></button>
+        <button class="tab-item" onclick="navigate('scr-c1-list')"><span class="tab-icon">📋</span><span class="tab-label">列表</span></button>
+        <button class="tab-item" onclick="navigate('scr-b7-drafts')"><span class="tab-icon">📝</span><span class="tab-label">草稿</span></button>
+        <button class="tab-item active" onclick="navigate('scr-d1-settings')"><span class="tab-icon">⚙️</span><span class="tab-label">設定</span></button>
+      </div>
+    </div>
+
+    <!-- D2: PRIVACY -->
+    <div class="screen" id="scr-d2-privacy">
+      <button class="btn btn-ghost btn-sm mb-4" onclick="navigate('scr-d1-settings')" style="align-self:flex-start">← 設定</button>
+      <div class="font-bold text-lg mb-4">私隱政策</div>
+      <div class="card" style="font-size:13px;line-height:1.8;color:var(--text-secondary);max-height:500px;overflow-y:auto">
+        <p class="mb-3"><strong>SayExpense 私隱政策</strong></p>
+        <p class="mb-2">最後更新：2026年12月</p>
+        <p class="mb-2">SayExpense 重視你嘅私隱。我哋嘅原則：</p>
+        <p class="mb-2"><strong>1. 本機優先：</strong>所有記帳資料預設儲存喺你嘅裝置（SQLite），唔會自動上傳雲端。你拥有你嘅數據。</p>
+        <p class="mb-2"><strong>2. 語音處理：</strong>語音辨識優先使用裝置內建引擎。當需要 AI 解析時，語音文字會傳送至 AI 供應商作結構化處理，唔會儲存錄音。</p>
+        <p class="mb-2"><strong>3. OCR 處理：</strong>收據圖片傳送至 AI 供應商作文字辨識，處理後圖片不會被儲存或用於訓練。</p>
+        <p class="mb-2"><strong>4. 唔會賣數據：</strong>我哋唔會出售、分享或用你嘅記帳數據做廣告。</p>
+        <p class="mb-2"><strong>5. 你可以刪除：</strong>隨時喺設定 →「刪除所有資料」清除全部記錄。</p>
+        <p class="mb-2"><strong>6. 聯絡：</strong>如有疑問，請電郵 privacy@sayexpense.app</p>
+      </div>
+    </div>
+
+    <!-- D3: DELETE CONFIRMATION -->
+    <div class="screen" id="scr-d3-delete" style="align-items:center;justify-content:center">
+      <div class="modal" style="position:relative">
+        <div style="font-size:48px;margin-bottom:12px">⚠️</div>
+        <div class="font-bold text-lg mb-2">確定要刪除？</div>
+        <div class="text-sm color-muted mb-4">所有記帳記錄同收據圖片將會被刪除。<br>呢個動作冇得還原。</div>
+        <button class="btn btn-danger btn-block mb-2" onclick="toastShow('🗑️ 已刪除所有資料');setTimeout(()=>navigate('scr-b1-home'),600)">確認刪除</button>
+        <button class="btn btn-ghost btn-block" onclick="navigate('scr-d1-settings')">取消</button>
+      </div>
+    </div>
+
+    <!-- E1: PAYWALL -->
+    <div class="screen" id="scr-e1-paywall">
+      <button class="btn btn-ghost btn-sm mb-4" onclick="navigate('scr-d1-settings')" style="align-self:flex-start">← 返回</button>
+      <div class="text-center mb-4">
+        <div class="font-bold text-lg">解鎖完整功能</div>
+        <div class="text-sm color-muted mt-1">無限語音 + OCR + 匯出</div>
+      </div>
+      <div class="flex gap-3 mb-4">
+        <div class="plan-card" style="position:relative">
+          <div class="plan-name">免費</div>
+          <div class="plan-price">$0</div>
+          <div class="plan-period">永久</div>
+          <div class="text-xs color-muted mt-2">✓ 手動無限<br>✓ OCR 50次/月<br>✓ 語音 100次/月</div>
+        </div>
+        <div class="plan-card featured" style="position:relative">
+          <div class="plan-badge">推薦</div>
+          <div class="plan-name">Pro 月費</div>
+          <div class="plan-price">$28</div>
+          <div class="plan-period">/月</div>
+          <div class="text-xs color-muted mt-2">✓ 全部無限<br>✓ 匯出數據<br>✓ 無廣告</div>
+        </div>
+      </div>
+      <div class="plan-card mb-3" style="width:100%">
+        <div class="plan-name">Pro 年費</div>
+        <div class="plan-price">$228</div>
+        <div class="plan-period">/年（平均$19/月）</div>
+      </div>
+      <button class="btn btn-primary btn-block btn-lg mb-2" onclick="toastShow('🔄 處理中…');setTimeout(()=>toastShow('✅ 升級成功！'),1500)">訂閱 Pro 月費</button>
+      <button class="btn btn-ghost btn-block text-sm">恢復購買</button>
+      <div class="text-xs color-muted text-center mt-4">Terms · Privacy · 可隨時取消</div>
+    </div>
+
+    <!-- E2: QUOTA EXHAUSTED -->
+    <div class="screen" id="scr-e2-quota" style="align-items:flex-end;justify-content:flex-end;padding-bottom:120px">
+      <div class="bottom-sheet" style="position:relative">
+        <div class="font-bold mb-2">📷 本月免費 OCR 已用晒</div>
+        <div class="text-sm color-muted mb-3">已用 50/50 次 · 下個月自動重置</div>
+        <button class="btn btn-primary btn-block mb-2" onclick="navigate('scr-e1-paywall')">升級解鎖無限次</button>
+        <button class="btn btn-ghost btn-block" onclick="navigate('scr-b1-home')">繼續用手動記帳</button>
+      </div>
+    </div>
+
+    <!-- F1: EXPORT -->
+    <div class="screen" id="scr-f1-export">
+      <button class="btn btn-ghost btn-sm mb-4" onclick="navigate('scr-d1-settings')" style="align-self:flex-start">← 設定</button>
+      <div class="font-bold text-lg mb-4">匯出數據</div>
+      <div class="card mb-4">
+        <label style="display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--amber-500);width:18px;height:18px"><span>僅 CSV（交易記錄）</span></label>
+        <label style="display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer"><input type="checkbox" style="accent-color:var(--amber-500);width:18px;height:18px"><span>CSV + 收據圖片 (ZIP)</span></label>
+      </div>
+      <div class="mb-4"><span class="label">日期範圍</span>
+        <div class="flex gap-2"><input class="input" type="date" value="2026-01-01"><span class="color-muted" style="align-self:center">至</span><input class="input" type="date" value="2026-12-31"></div>
+      </div>
+      <div class="text-xs color-muted mb-4">上次匯出：2026-11-15</div>
+      <button class="btn btn-primary btn-block btn-lg" onclick="toastShow('📤 準備檔案中…');setTimeout(()=>toastShow('✅ 已匯出'),1500)">匯出</button>
+    </div>
+
+    <!-- G1: EMPTY STATE -->
+    <div class="screen" id="scr-g1-empty-c1" style="padding-bottom:100px">
+      <div class="empty-state" style="flex:1">
+        <div class="empty-icon">📋</div>
+        <div class="font-bold">仲未記過數</div>
+        <div class="text-sm color-muted">開始第一筆記帳啦！</div>
+        <button class="btn btn-primary mt-4" onclick="navigate('scr-b1-home')">開始記帳</button>
+      </div>
+    </div>
+  </div><!-- end phone-body -->
+
+  <!-- Toast -->
+  <div class="toast" id="toast" style="display:none"></div>
+</div><!-- end phone -->
+
+<script>
+// ═══════════════ SCREEN → HASH MAP ═══════════════
+var SCREEN_HASH = {
+  'scr-a1-splash':'splash','scr-a2-onboarding':'onboarding','scr-a3-perms':'perms',
+  'scr-b1-home':'home','scr-b3-camera':'camera','scr-b4-album':'album',
+  'scr-b5-manual':'manual','scr-b6-review':'review','scr-b7-drafts':'drafts',
+  'scr-c1-list':'list','scr-c2-detail':'detail','scr-c3-edit':'edit','scr-c4-monthly':'monthly',
+  'scr-d1-settings':'settings','scr-d2-privacy':'privacy','scr-d3-delete':'delete',
+  'scr-e1-paywall':'paywall','scr-e2-quota':'quota','scr-f1-export':'export',
+  'scr-g1-empty-c1':'empty'
+};
+var HASH_SCREEN = {};
+for (var k in SCREEN_HASH) HASH_SCREEN[SCREEN_HASH[k]] = k;
+
+var currentScreen = 'scr-a1-splash';
+var toastTimer = null;
+var onboardIdx = 0;
+
+function navigate(screenId) {
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});
+  var target = document.getElementById(screenId);
+  if (target) {
+    target.classList.add('active');
+    document.getElementById('phone-body').scrollTop = 0;
+    currentScreen = screenId;
+    updateTabBar(screenId);
+    updateNavPanel(screenId);
+    // Update URL hash without triggering hashchange
+    var h = SCREEN_HASH[screenId] || '';
+    if (h && window.location.hash !== '#'+h) {
+      history.replaceState(null, '', '#'+h);
+    } else if (!h) {
+      history.replaceState(null, '', window.location.pathname);
+    }
+  }
+}
+
+function updateTabBar(screenId) {
+  document.querySelectorAll('.tab-item').forEach(function(t){t.classList.remove('active')});
+  if (screenId === 'scr-b1-home') document.querySelectorAll('.tab-item')[0]?.classList.add('active');
+  if (['scr-c1-list','scr-c2-detail','scr-c3-edit','scr-c4-monthly','scr-g1-empty-c1'].indexOf(screenId)>=0) document.querySelectorAll('.tab-item')[1]?.classList.add('active');
+  if (screenId === 'scr-b7-drafts') document.querySelectorAll('.tab-item')[2]?.classList.add('active');
+  if (['scr-d1-settings','scr-d2-privacy','scr-d3-delete','scr-e1-paywall','scr-f1-export'].indexOf(screenId)>=0) document.querySelectorAll('.tab-item')[3]?.classList.add('active');
+}
+
+function updateNavPanel(screenId) {
+  document.querySelectorAll('.nav-item').forEach(function(n){
+    n.classList.toggle('active', n.getAttribute('data-screen') === screenId);
+  });
+}
+
+function toastShow(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){t.style.display='none'}, 2000);
+}
+
+// ═══════════════ HASH ROUTING ═══════════════
+function handleHash() {
+  var h = window.location.hash.replace('#','');
+  var screenId = HASH_SCREEN[h];
+  if (screenId) {
+    navigate(screenId);
+    return true;
+  }
+  return false;
+}
+window.addEventListener('hashchange', handleHash);
+
+// ═══════════════ NAV PANEL CLICK ═══════════════
+document.getElementById('nav-panel').addEventListener('click', function(e){
+  var btn = e.target.closest('.nav-item');
+  if (btn) {
+    var screenId = btn.getAttribute('data-screen');
+    if (screenId) navigate(screenId);
+  }
+});
+
+// ═══════════════ THEME TOGGLE ═══════════════
+function setTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.querySelectorAll('.theme-opt').forEach(function(t){
+    t.classList.toggle('active', t.getAttribute('data-theme') === theme);
+  });
+  try { localStorage.setItem('sayexpense-theme', theme); } catch(e){}
+}
+// Restore saved theme
+(function(){
+  var saved = null;
+  try { saved = localStorage.getItem('sayexpense-theme'); } catch(e){}
+  if (saved) setTheme(saved);
+})();
+
+// ═══════════════ SPLASH → ONBOARDING ═══════════════
+setTimeout(function(){
+  if (!handleHash()) {
+    var seen = sessionStorage.getItem('seen_onboarding');
+    if (!seen) {
+      navigate('scr-a2-onboarding');
+      sessionStorage.setItem('seen_onboarding','1');
+    } else {
+      navigate('scr-b1-home');
+    }
+  }
+}, 1500);
+
+// ═══════════════ ONBOARDING SWIPE ═══════════════
+var touchStartX = 0;
+document.getElementById('phone-body').addEventListener('touchstart', function(e){
+  touchStartX = e.touches[0].clientX;
+});
+document.getElementById('phone-body').addEventListener('touchend', function(e){
+  if (currentScreen !== 'scr-a2-onboarding') return;
+  var diff = touchStartX - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) {
+    if (diff > 0 && onboardIdx < 2) onboardIdx++;
+    else if (diff < 0 && onboardIdx > 0) onboardIdx--;
+    updateOnboarding();
+  }
+});
+
+function updateOnboarding() {
+  var slides = document.getElementById('onboard-slides');
+  slides.style.transform = 'translateX(-'+ (onboardIdx*100) +'%)';
+  slides.style.transition = 'transform 0.3s ease';
+  document.querySelectorAll('#ob-dots .dot').forEach(function(d,i){
+    d.classList.toggle('active', i===onboardIdx);
+    if (i===onboardIdx && onboardIdx===2){
+      d.style.width='24px'; d.style.borderRadius='4px';
+    } else {
+      d.style.width='8px'; d.style.borderRadius='50%';
+    }
+  });
+}
+
+// ═══════════════ MIC TAP ═══════════════
+function handleMicTap() {
+  var stream = document.getElementById('chat-stream');
+  if (stream) {
+    stream.innerHTML += '<div class="chat-bubble user mb-1">今日的士去中環 $35</div><div class="card" style="background:var(--amber-50);border:1px solid var(--amber-200);margin-bottom:8px"><div class="flex justify-between items-center mb-2"><span class="text-sm font-bold">🚗 的士</span><span class="confidence-tag">✓ 高信心</span></div><div class="flex justify-between items-center"><span class="text-sm color-muted">交通 · 今日</span><span class="font-bold color-red">-$35.00</span></div><div class="flex gap-2 mt-2"><button class="btn btn-sm btn-primary" onclick="toastShow(\'✅ 已記帳！\')">確認入帳</button><button class="btn btn-sm btn-ghost" onclick="navigate(\'scr-b6-review\')">修改 ›</button></div></div>';
+  }
+  toastShow('🎤 語音辨識完成');
+}
+
+// ═══════════════ ALBUM TAB ═══════════════
+function switchAlbumTab(tab) {
+  document.getElementById('tab-photo').classList.toggle('active', tab==='photo');
+  document.getElementById('tab-pdf').classList.toggle('active', tab==='pdf');
+  document.getElementById('album-photo-grid').style.display = tab==='photo' ? 'grid' : 'none';
+  document.getElementById('album-pdf-area').style.display = tab==='pdf' ? 'block' : 'none';
+}
+
+// ═══════════════ MANUAL TYPE ═══════════════
+function switchType(type) {
+  document.getElementById('type-expense').classList.toggle('active', type==='expense');
+  document.getElementById('type-income').classList.toggle('active', type==='income');
+}
+
+// ═══════════════ KEYBOARD SHORTCUTS ═══════════════
+document.addEventListener('keydown', function(e) {
+  var key = e.key.toLowerCase();
+  var screenMap = {
+    '1':'scr-a1-splash','2':'scr-a2-onboarding','3':'scr-a3-perms',
+    'h':'scr-b1-home','c':'scr-b3-camera','a':'scr-b4-album','m':'scr-b5-manual',
+    'r':'scr-b6-review','d':'scr-b7-drafts',
+    'l':'scr-c1-list','t':'scr-c2-detail','e':'scr-c3-edit','y':'scr-c4-monthly',
+    's':'scr-d1-settings','p':'scr-d2-privacy','x':'scr-d3-delete',
+    'w':'scr-e1-paywall','q':'scr-e2-quota','f':'scr-f1-export',
+    '0':'scr-g1-empty-c1'
+  };
+  if (screenMap[key] && !e.ctrlKey && !e.metaKey && document.activeElement === document.body) {
+    navigate(screenMap[key]);
+  }
+});
+
+// ═══════════════ INIT ═══════════════
+var now = new Date();
+document.getElementById('phone-time').textContent = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+console.log('SayExpense Demo v2 — Amber + Botanical | 20 screens | hash routing');
+console.log('Shortcuts: 1=Splash 2=Onboard H=Home C=Camera A=Album M=Manual R=Review D=Drafts L=List T=Detail E=Edit Y=Monthly S=Settings P=Privacy X=Delete W=Paywall Q=Quota F=Export');
+</script>
+</body>
+</html>

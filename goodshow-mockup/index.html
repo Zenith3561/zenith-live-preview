@@ -239,9 +239,9 @@ body.bare .wide{height:100vh}
 
 .drop{border:2px dashed var(--acc);border-radius:var(--r);padding:16px;text-align:center;cursor:pointer;background:var(--bg)}
 .drop.dis{opacity:.5;cursor:not-allowed}
-.ph-grid{display:flex;gap:12px;margin-top:10px;align-items:flex-end;flex-wrap:wrap}
+.ph-grid{display:flex;gap:12px;margin-top:10px;align-items:flex-end;justify-content:center;flex-wrap:wrap}
 .ph-prev{border:1px dashed var(--line);border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut);overflow:hidden;background:var(--sub)}
-.ph-prev.r169{width:320px;aspect-ratio:16/9}.ph-prev.sq{width:120px;aspect-ratio:1/1}
+.ph-prev.sq{width:180px;max-width:100%;aspect-ratio:1/1}
 .ph-img{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;color:#fff;background:linear-gradient(135deg,hsl(var(--h),55%,55%),hsl(var(--h),55%,40%))}
 </style></head>
 <body>
@@ -546,7 +546,7 @@ function photoCard(it){
  const prev=(cls,lab)=>`<div class="ph-prev ${cls}" style="--h:${h}">${it.photo?`<div class="ph-img">${esc(it.zh.charAt(0))}</div>`:`<span>${lab}</span>`}</div>`;
  return`<div class="card"><div class="row" style="margin-bottom:8px"><b>${L('2. 餐品相片','2. Dish Photo')}</b>${nb()}</div>
  <div class="drop ${dis?'dis':''}" ${dis?'':'data-photo="up"'} role="button" tabindex="0"><b>${L('拖入或點擊上傳相片','Drag a photo here or click to upload')}</b><div class="mut" style="font-size:12px;margin-top:4px">JPG / PNG · ≤ 5 MB</div></div>
- <div class="ph-grid">${prev('r169',L('16:9 預覽','16:9 preview'))}${prev('sq',L('1:1 預覽','1:1 preview'))}</div>
+ <div class="ph-grid">${prev('sq',L('1:1 預覽','1:1 preview'))}</div>
  <div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px"><button class="btn ghost" data-photo="rm" ${dis||!it.photo?'disabled':''}>${L('移除相片','Remove Photo')}</button><button class="btn ghost" data-photo="up" ${dis?'disabled':''}>${it.photo?L('重新上傳','Re-upload'):L('上傳相片','Upload Photo')}</button></div></div>`}
 /* 3. 加配：由「加配選項」主檔揀用（checkbox） */
 function modsCard(it){

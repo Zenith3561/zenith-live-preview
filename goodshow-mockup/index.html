@@ -304,7 +304,7 @@ const hiOf=m=>m.single?1:(m.max==null?Infinity:m.max);
 function modsOf(it){if(!it.mods)it.mods=it.kind==='meal'?['combo','add','spice']:(it.kind==='drink'?['sweet','ice','strg','top']:[]);return it.mods}
 /* 客製群組：max=最多可選 N 項；req=必選（min≥1）。up=升級價(單點價 alone)。 */
 function groupsFor(it){return modsOf(it).map(k=>MODS.find(m=>m.k===k)).filter(Boolean).map(m=>({k:m.k,zh:m.zh,en:m.en,single:!!m.single,min:loOf(m),max:hiOf(m),req:loOf(m)>=1,opts:m.opts}))}
-function defaults(it){const s={};groupsFor(it).forEach(g=>{s[g.k]=[];if(g.single||g.req)s[g.k]=[it.id===LT.id&&g.k==='sweet'?1:0]});return s}
+function defaults(it,strict){const s={};groupsFor(it).forEach(g=>{s[g.k]=[];if((g.single||g.req)&&!(strict&&g.req))s[g.k]=[it.id===LT.id&&g.k==='sweet'?1:0]});return s}
 function lineFrom(it,sel,qty){let p=it.price;const names=[];groupsFor(it).forEach(g=>(sel[g.k]||[]).forEach(i=>{const o=g.opts[i];p+=(o.up!=null?o.up:o.p);names.push({zh:o.zh,en:o.en,x:(o.up!=null?o.up:o.p),up:o.up!=null})}));return{id:it.id,qty,unit:p,names}}
 /* 預設購物車：蝦醬叉燒炒飯（跟例湯升級＋加底）、凍檸茶 少甜 ×2 */
 const CART0=()=>[
@@ -327,7 +327,7 @@ const T={
  counter:['櫃台點餐','Counter'],dine:['堂食結帳','Dine-in Bills'],clearCart:['清空','Clear'],cash:['現金','Cash'],kpay:['KPay','KPay'],octopus:['八達通','Octopus'],alipay:['支付寶','Alipay'],platform:['外賣平台','Delivery Platform'],
  collect:['收款','Collect'],collectConf:['確認收款','Confirm Collection'],paid:['已收款','Paid'],emptyTable:['空枱','Vacant'],openOrders:['單','orders'],
  /* KDS */kitchen:['廚房','Kitchen'],bar:['水吧','Bar'],refresh:['重新整理','Refresh'],done:['完成出餐','Mark Done'],mins:['分鐘','min'],pickup:['取餐','Pickup'],tableN:['枱','Table'],live:['即時連線中','Live'],late:['逾時','Overdue'],noTk:['暫無待出餐','No pending orders'],
- /* admin */menu:['餐牌','Menu'],cats:['分類','Categories'],mods:['加配選項','Add-on Options'],bom:['物料用量 BOM','Supply BOM'],sched:['供應時段','Serving Hours'],stats:['統計','Statistics'],stock:['存貨','Inventory'],pwd:['密碼','Password'],logout:['登出','Log out'],save:['儲存','Save'],cancel:['取消','Cancel']
+ /* admin */menu:['餐牌','Menu'],cats:['分類','Categories'],mods:['加配選項','Add-on Options'],bom:['物料用量 BOM','Supply BOM'],sched:['供應時段','Serving Hours'],stats:['統計','Statistics'],stock:['存貨','Inventory'],set:['設定','Settings'],logout:['登出','Log out'],save:['儲存','Save'],cancel:['取消','Cancel']
 };
 let LANG='zh';
 const t=(k,v)=>{let s=(T[k]||[k,k])[LANG==='zh'?0:1];if(v)for(const a in v)s=s.replace('{'+a+'}',v[a]);return s};
@@ -354,9 +354,10 @@ const STATES={order:[['default','預設'],['sheet','客製（多群組）'],['ca
 const S={r:'order',v:'A',s:'default'};
 const O={cat:'fr',q:'',cart:CART0(),sheet:null,sel:null,qty:1,pay:'kpay',cartOpen:false,orderNo:1042};
 const P={cat:'fr',q:'',cart:CART0(),mode:'counter',table:'A3',staff:'店員',pay:null};
-const K={station:'kitchen',done:new Set()};
+const K={station:'kitchen',done:new Set(),started:new Set()};
+const KCFG={start:false};
 const A={tab:'menu',item:FR.id,cat:'fr',catEdit:null,catDel:null,schOpen:null};
-function parseHash(){const h=location.hash.replace(/^#/,'');const [r,q]=h.split('?');S.r=ROUTES.includes(r)?r:'order';const p=new URLSearchParams(q||'');S.v=['A','B','C'].includes(p.get('v'))?p.get('v'):S.v||'A';S.s=p.get('s')||'default';if(p.get('lang'))LANG=p.get('lang')==='en'?'en':'zh';if(p.get('bare')){document.body.classList.add('bare')};if(p.get('tab'))A.tab=['menu','cats','mods','stats','stock','pwd'].includes(p.get('tab'))?p.get('tab'):'menu';if(p.get('st'))K.station=p.get('st');if(p.get('q'))O.q=p.get('q')}
+function parseHash(){const h=location.hash.replace(/^#/,'');const [r,q]=h.split('?');S.r=ROUTES.includes(r)?r:'order';const p=new URLSearchParams(q||'');S.v=['A','B','C'].includes(p.get('v'))?p.get('v'):S.v||'A';S.s=p.get('s')||'default';if(p.get('lang'))LANG=p.get('lang')==='en'?'en':'zh';if(p.get('bare')){document.body.classList.add('bare')};if(p.get('tab'))A.tab=['menu','cats','mods','stats','stock','set'].includes(p.get('tab'))?p.get('tab'):'menu';if(p.get('st'))K.station=p.get('st');if(p.get('q'))O.q=p.get('q')}
 function go(patch){Object.assign(S,patch);const st=STATES[S.r].some(x=>x[0]===S.s)?S.s:'default';S.s=st;const bare=document.body.classList.contains('bare')?'&bare=1':'';history.replaceState(null,'','#'+S.r+'?v='+S.v+'&s='+S.s+(LANG==='en'?'&lang=en':'')+bare);render()}
 /* ================= 工具列 ================= */
 function toolbar(){
@@ -504,10 +505,14 @@ const TK=[
  {id:1042,loc:'A3',mins:6,st:'bar',items:[[11,'凍檸茶','Iced Lemon Tea',2,['少甜','少冰']]]},
  {id:1043,loc:'#018',pick:true,mins:17,st:'bar',items:[[12,'絲襪奶茶','Silk-stocking Milk Tea',1,['熱飲']]]},
  {id:1047,loc:'A2',mins:2,st:'bar',items:[[13,'紅豆冰','Red Bean Iced Drink',1,['少甜']]]}];
+function kBtns(i,st,tbl){const dn=K.done.has(i[0]),sd=K.started.has(i[0])||dn;
+ const sb=KCFG.start?`<button class="btn ${sd?'ghost':''}" style="${st}" data-kstart-item="${i[0]}" ${sd?'disabled':''}>${sd?L('已開始 ✓','Started ✓'):L('開始製作','Start')}</button>`:'';
+ const db=`<button class="btn ${dn?'ghost':''}" style="${st}" data-kdone="${i[0]}" ${(dn||(KCFG.start&&!sd))?'disabled':''}>${dn?(tbl?t('done'):L('已出餐','Done')):t('done')}</button>`;
+ return sb+db}
 function tkCard(tk,v){
  const late=tk.mins>15;const all=tk.items.every(i=>K.done.has(i[0]));
  const head=`<div class="th"><span>${tk.pick?t('pickup')+' ':t('tableN')+' '}${tk.loc}</span><span class="chip ${late?'bad':''}">${tk.mins} ${t('mins')}${late?' · '+t('late'):''}</span></div><div class="mut" style="padding:0 12px 6px;font-size:12px">#${tk.id}</div>`;
- const its=tk.items.map(i=>{const dn=K.done.has(i[0]);return`<div class="ti ${dn?'dn':''}"><div style="font-size:${v==='C'?15:17}px"><b>${esc(LANG==='zh'?i[1]:i[2])}</b> ×${i[3]}</div><div>${i[4].map(m=>`<span class="mod">${m}</span>`).join('')}</div><button class="btn ${dn?'ghost':''}" data-kdone="${i[0]}" ${dn?'disabled':''}>${dn?(LANG==='zh'?'已出餐':'Done'):t('done')}</button></div>`}).join('');
+ const its=tk.items.map(i=>{const dn=K.done.has(i[0]);return`<div class="ti ${dn?'dn':''}"><div style="font-size:${v==='C'?15:17}px"><b>${esc(LANG==='zh'?i[1]:i[2])}</b> ×${i[3]}</div><div>${i[4].map(m=>`<span class="mod">${m}</span>`).join('')}</div>${kBtns(i,'',false)}</div>`}).join('');
  return`<div class="tk ${late?'late':''} ${all?'dn':''}">${head}${its}</div>`}
 function kdsHTML(){
  const v=S.v;const list=TK.filter(x=>x.st===K.station);
@@ -528,14 +533,14 @@ function kdsHTML(){
   body=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:14px;align-content:start;flex:1;min-height:0">${cols.map(c=>`<div style="background:var(--sub);border-radius:24px;padding:10px;display:flex;flex-direction:column;gap:10px;overflow:auto"><div class="colh"><span>${c[0]} ${nb()}</span><span class="chip">${shown.filter(c[1]).length}</span></div>${shown.filter(c[1]).map(x=>tkCard(x,v)).join('')||`<div class="mut" style="text-align:center;padding:20px">—</div>`}</div>`).join('')}</div>`}
  else{ // C 總覽＋表格
   const agg={};pending.forEach(x=>x.items.forEach(i=>{if(!K.done.has(i[0])){const k=LANG==='zh'?i[1]:i[2];agg[k]=(agg[k]||0)+i[3]}}));
-  body=`<div style="display:flex;flex:1;min-height:0"><aside style="flex:none;width:260px;border-right:1px solid var(--line);padding:12px;overflow:auto"><div class="colh"><span>${LANG==='zh'?'待出品項總覽':'Pending Items'} ${nb()}</span></div>${Object.entries(agg).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>${esc(k)}</span><b class="tnum" style="font-size:20px">${n}</b></div>`).join('')}</aside><div class="grow ov"><table class="tbl2" style="color:#e7e9f6"><thead><tr><th>${LANG==='zh'?'單':'Ticket'}</th><th>${LANG==='zh'?'時間':'Age'}</th><th>${LANG==='zh'?'品項':'Items'}</th><th></th></tr></thead><tbody>${shown.map(x=>{const late=x.mins>15;return`<tr><td style="background:#1f2340"><b style="font-size:16px">${x.pick?t('pickup')+' ':t('tableN')+' '}${x.loc}</b><div class="mut">#${x.id}</div></td><td style="background:#1f2340"><span class="chip ${late?'bad':''}">${x.mins} ${t('mins')}</span></td><td style="background:#1f2340">${x.items.map(i=>`<div class="row" style="padding:5px 0;${K.done.has(i[0])?'opacity:.4;text-decoration:line-through':''}"><span><b>${esc(LANG==='zh'?i[1]:i[2])}</b> ×${i[3]} ${i[4].map(m=>`<span class="mod" style="margin:0 0 0 4px">${m}</span>`).join('')}</span><button class="btn" style="min-height:44px;padding:2px 14px;font-size:13px" data-kdone="${i[0]}" ${K.done.has(i[0])?'disabled':''}>${t('done')}</button></div>`).join('')}</td><td style="background:#1f2340"></td></tr>`}).join('')}</tbody></table></div></div>`}
+  body=`<div style="display:flex;flex:1;min-height:0"><aside style="flex:none;width:260px;border-right:1px solid var(--line);padding:12px;overflow:auto"><div class="colh"><span>${LANG==='zh'?'待出品項總覽':'Pending Items'} ${nb()}</span></div>${Object.entries(agg).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>${esc(k)}</span><b class="tnum" style="font-size:20px">${n}</b></div>`).join('')}</aside><div class="grow ov"><table class="tbl2" style="color:#e7e9f6"><thead><tr><th>${LANG==='zh'?'單':'Ticket'}</th><th>${LANG==='zh'?'時間':'Age'}</th><th>${LANG==='zh'?'品項':'Items'}</th><th></th></tr></thead><tbody>${shown.map(x=>{const late=x.mins>15;return`<tr><td style="background:#1f2340"><b style="font-size:16px">${x.pick?t('pickup')+' ':t('tableN')+' '}${x.loc}</b><div class="mut">#${x.id}</div></td><td style="background:#1f2340"><span class="chip ${late?'bad':''}">${x.mins} ${t('mins')}</span></td><td style="background:#1f2340">${x.items.map(i=>`<div class="row" style="padding:5px 0;${K.done.has(i[0])?'opacity:.4;text-decoration:line-through':''}"><span><b>${esc(LANG==='zh'?i[1]:i[2])}</b> ×${i[3]} ${i[4].map(m=>`<span class="mod" style="margin:0 0 0 4px">${m}</span>`).join('')}</span>${kBtns(i,'min-height:44px;padding:2px 14px;font-size:13px',true)}</div>`).join('')}</td><td style="background:#1f2340"></td></tr>`}).join('')}</tbody></table></div></div>`}
  const hdBg=v==='B'?'background:var(--acc);color:#fff;border-radius:0 0 28px 28px;padding:14px 18px':(v==='C'?'background:#1f2340;border-bottom:1px solid var(--line)':'border-bottom:1px solid var(--line)');
  const cls=v==='C'?'kdsC':(v==='A'?'kds-A':'');
  const hd=`<div class="ph-hd" style="${hdBg}"><b style="font-size:${v==='B'?22:18}px;flex:1">KDS · ${t(K.station)} ${t('store').split('（')[0].split(' (')[0]}</b>${stn}${live}${refresh}${lang}</div>`;
  const warn=S.s==='error'?`<div style="padding:10px 14px"><div class="banner"><span>${LANG==='zh'?'無法取得最新訂單，畫面顯示的是最後一次成功載入的內容。':'Cannot fetch latest orders. Showing the last successful load.'}</span><button class="btn" data-go-s="default">${t('retry')}</button></div></div>`:'';
  return`<div class="wide app v${v} ${cls}" style="flex-direction:column;position:relative">${hd}${warn}${body}</div>`}
 /* ================= ADMIN ================= */
-/* 6 個 tab：餐牌（揀餐→一頁改晒：基本資料／相片／加配群組／BOM）／分類（改名・排序・刪除・7 日時段）／加配選項（主檔）／密碼 */
+/* 6 個 tab：餐牌（揀餐→一頁改晒：基本資料／相片／加配群組／BOM）／分類（改名・排序・刪除・7 日時段）／加配選項（主檔）／設定（店長密碼＋KDS 開關） */
 const L=(z,e)=>LANG==='zh'?z:e;
 const WD=()=>L(['星期日','星期一','星期二','星期三','星期四','星期五','星期六'],['Sun','Mon','Tue','Wed','Thu','Fri','Sat']);
 const GAP='<div style="height:12px"></div>';
@@ -602,14 +607,15 @@ function panelModMaster(){
   <table class="tbl2" style="margin-top:8px"><thead><tr><th>${L('選項','Option')}</th><th>${L('計價方式','Pricing')}</th><th style="text-align:right">${L('金額','Amount')}</th></tr></thead><tbody>${g.opts.map(o=>{const pt=ptOf(o);return`<tr><td>${esc(nm(o))}</td><td><select ${dis?'disabled':''}>${PT.map(p=>`<option value="${p[0]}" ${p[0]===pt?'selected':''}>${p[1]}</option>`).join('')}</select></td><td class="tnum" style="text-align:right">${pt==='up'?`${L('升級 +','Upgrade +')}${money(o.up)} ／ ${L('單點','À la carte')} ${money(o.alone)}`:(pt==='add'?'+'+money(o.p):'+$0')}</td></tr>`}).join('')}</tbody></table>
   <button class="btn ghost" style="min-height:40px;margin-top:6px" ${dis?'disabled':''}>＋ ${L('新增選項','Add Option')}</button></div>`).join('')}</div>`}
 function panelPwd(){const dis=S.s==='disabled';return`<div class="card" style="max-width:460px"><b style="font-size:16px">${LANG==='zh'?'更改店長密碼':'Change Manager Password'}</b><div class="ad-in" style="grid-template-columns:1fr;margin-top:10px"><label class="fld">${LANG==='zh'?'現有密碼':'Current password'}<input type="password" value="••••••" ${dis?'disabled':''} class="${S.s==='error'?'bad':''}">${S.s==='error'?`<span class="err">${LANG==='zh'?'現有密碼不正確。':'Current password is incorrect.'}</span>`:''}</label><label class="fld">${LANG==='zh'?'新密碼':'New password'}<input type="password" ${dis?'disabled':''}><span class="mut" style="font-weight:400">${LANG==='zh'?'建議至少 6 位':'At least 6 characters recommended'}</span></label><label class="fld">${LANG==='zh'?'確認新密碼':'Confirm new password'} ${nb()}<input type="password" ${dis?'disabled':''}></label></div><div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px"><button class="btn ghost" ${dis?'disabled':''}>${t('cancel')}</button><button class="btn" ${dis?'disabled':''}>${LANG==='zh'?'確定更改密碼':'Change Password'}</button></div></div>`}
-function panelFor(tab,v){const m={menu:panelDish,cats:panelCats,mods:panelModMaster,stats:panelStats,stock:panelStock,pwd:panelPwd};return(m[tab]||panelDish)(v)}
-const ATABS=[['menu','menu'],['cats','cats'],['mods','mods'],['stats','stats'],['stock','stock'],['pwd','pwd']];
+function panelSettings(v){const dis=S.s==='disabled';const on=KCFG.start;return`<div style="display:grid;gap:12px;max-width:460px"><div class="card"><div class="row" style="align-items:flex-start;gap:12px"><div style="flex:1"><b style="font-size:16px">${L('KDS「開始製作」按鈕','KDS “Start” button')}</b><div class="mut" style="font-size:13px;margin-top:6px">${L('【關】（預設）每張單只有「完成出餐」。【開】每張單多一步「開始製作」→「完成出餐」。','[Off] (default): each ticket shows only “Mark Done”. [On]: each ticket adds “Start” before “Mark Done”.')}</div></div><button class="pill ${on?'on':''}" data-kstart="1" aria-pressed="${on}" ${dis?'disabled':''} style="min-height:40px">${on?L('開','On'):L('關','Off')}</button></div></div>${panelPwd()}</div>`}
+function panelFor(tab,v){const m={menu:panelDish,cats:panelCats,mods:panelModMaster,stats:panelStats,stock:panelStock,set:panelSettings};return(m[tab]||panelDish)(v)}
+const ATABS=[['menu','menu'],['cats','cats'],['mods','mods'],['stats','stats'],['stock','stock'],['set','set']];
 /* ===== 加配：最少／最多（留空＝不限）===== */
 const modRange=g=>`${L('最少','Min')} ${g.min==null?L('不限','No limit'):g.min} ／ ${L('最多','Max')} ${g.single?1:(g.max==null?L('不限','No limit'):g.max)}`;
 const maxTxt=g=>g.max===Infinity?(LANG==='zh'?'最多 不限':'Up to: No limit'):t('max',{n:g.max});
-function modRow(g,dis){const e=A.gerr&&A.gerr[g.k];return`<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-start"><b>${esc(nm(g))}</b><span class="mut" style="font-size:12px">${g.k}</span>${nb()}<span style="flex:1"></span><label class="fld" style="min-width:110px">${L('類型','Type')}<select data-gtype="${g.k}" ${dis?'disabled':''}><option value="single" ${g.single?'selected':''}>${L('單選','Single')}</option><option value="multi" ${g.single?'':'selected'}>${L('多選','Multi')}</option></select></label><label class="fld" style="width:96px">${L('最少','Min')}<input class="tnum" data-gmin="${g.k}" value="${g.min==null?'':g.min}" placeholder="${L('不限','No limit')}" inputmode="numeric" ${dis?'disabled':''}></label><label class="fld" style="width:96px">${L('最多','Max')}<input class="tnum" data-gmax="${g.k}" value="${g.single?1:(g.max==null?'':g.max)}" placeholder="${L('不限','No limit')}" inputmode="numeric" ${dis||g.single?'disabled':''}></label></div>${e?`<div class="err" style="font-size:13px;margin-top:6px">${esc(e)}</div>`:''}`}
+function modRow(g,dis){const e=A.gerr&&A.gerr[g.k];return`<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-start"><b>${esc(nm(g))}</b><span class="mut" style="font-size:12px">${g.k}</span>${nb()}<span style="flex:1"></span><label class="fld" style="min-width:110px">${L('類型','Type')}<select data-gtype="${g.k}" ${dis?'disabled':''}><option value="single" ${g.single?'selected':''}>${L('單選','Single')}</option><option value="multi" ${g.single?'':'selected'}>${L('多選','Multi')}</option></select></label>${g.single?`<button class="pill ${g.min>=1?'on':''}" data-greq="${g.k}" aria-pressed="${g.min>=1}" ${dis?'disabled':''} style="min-height:40px;align-self:flex-end">${L('必選','Required')}：${g.min>=1?L('開','On'):L('關','Off')}</button>`:''}<label class="fld" style="width:96px">${L('最少','Min')}<input class="tnum" data-gmin="${g.k}" value="${g.min==null?'':g.min}" placeholder="${L('不限','No limit')}" inputmode="numeric" ${dis?'disabled':''}></label><label class="fld" style="width:96px">${L('最多','Max')}<input class="tnum" data-gmax="${g.k}" value="${g.single?1:(g.max==null?'':g.max)}" placeholder="${L('不限','No limit')}" inputmode="numeric" ${dis||g.single?'disabled':''}></label></div>${e?`<div class="err" style="font-size:13px;margin-top:6px">${esc(e)}</div>`:''}`}
 function setModField(k,f,raw){const m=MODS.find(x=>x.k===k);A.gerr=A.gerr||{};const bad=msg=>{A.gerr[k]=msg;return go({})};const s=String(raw).trim();
- if(f==='single'){if(raw==='single'&&m.min!=null&&m.min>1)return bad(L('單選群組最少只可設 0 或 1。','Single-choice min can only be 0 or 1.'));m.single=raw==='single';A.gerr[k]=null;return go({})}
+ if(f==='single'){if(raw==='single'&&m.min!=null&&m.min>1)return bad(L('單選群組最少只可設 0 或 1。','Single-choice min can only be 0 or 1.'));m.single=raw==='single';if(!m.single)m.min=null;A.gerr[k]=null;return go({})}
  if(s!==''&&!/^\d+$/.test(s))return bad(L('請輸入 0 或以上的整數；留空即不限。','Enter a whole number ≥ 0; leave blank for no limit.'));
  const v=s===''?null:+s;
  if(f==='max'&&v===0)return bad(L('最多至少要 1；留空即不限。','Max must be at least 1; leave blank for no limit.'));
@@ -645,10 +651,10 @@ const STN=it=>['dr','sd','bt'].includes(it.cat)?'bar':'kitchen';
 function demoStat(it){const r=((it.id*9301+49297)%233280)/233280;const base=STN(it)==='bar'?3.5:(['dm','ds','sn'].includes(it.cat)?6:11);const avg=+(base+r*5).toFixed(1);return{it,avg,slow:Math.round(avg*1.9+r*7),n:20+Math.floor(r*160),late:Math.min(60,Math.round(Math.max(0,avg-base*0.9)*3+r*6))}}
 function statRows(){return ITEMS.filter(i=>!['tk','ex'].includes(i.cat)).map(demoStat).sort((a,b)=>b.n-a.n)}
 function panelStats(){
- const head=`<div class="row" style="margin-bottom:8px"><b style="font-size:17px">${L('統計 · 出餐時間','Statistics · Prep Time')}</b>${nb()}</div>`;
+ const head=`<div class="row" style="margin-bottom:8px"><b style="font-size:17px">${L('統計 · 出餐時間','Statistics · Prep Time')}</b>${nb()}</div><div class="card" style="margin-bottom:12px;padding:10px 14px"><b>${L('依 KDS 設定','Per KDS setting')}：${KCFG.start?L('已開啟「開始製作」','“Start” is ON'):L('已關閉「開始製作」（預設）','“Start” is OFF (default)')}</b><div class="mut" style="font-size:13px;margin-top:4px">${KCFG.start?L('【開】出餐時間＝落單→開始製作→完成出餐（較準）','[On] Prep time = order → start → done (more accurate)'):L('【關】出餐時間＝落單→完成出餐（粗略）','[Off] Prep time = order → done (rough)')}</div></div>`;
  if(S.s==='loading')return`<div class="card">${head}${skelRows(8)}</div>`;
  if(S.s==='error')return`<div class="card">${head}<div class="banner"><span>${L('統計數據載入失敗，請重試。','Failed to load statistics. Please retry.')}</span><button class="btn" data-go-s="default">${t('retry')}</button></div></div>`;
- const defn=`<div class="card" style="margin-bottom:12px"><b>${L('統計需要 3 個時間點','Three timestamps required')}</b><div class="mut" style="font-size:13px;margin-top:6px">① ${L('落單：客人點餐成功／POS 收款','Order placed: customer order confirmed / POS payment')}<br>② ${L('開始製作：KDS 師傅按「開始」','Start prep: kitchen taps “Start” on KDS')}<br>③ ${L('出餐完成：KDS 按「完成出餐」','Done: kitchen taps “Mark Done” on KDS')}</div><div class="mut" style="font-size:13px;margin-top:6px">${L('出餐分鐘＝①→③；製作分鐘＝②→③。逾時＝超過 15 分鐘（與 KDS 紅字一致）。','Prep time = ① → ③; cook time = ② → ③. Overdue = over 15 min (same as KDS red flag).')}</div><div class="warnbox" style="margin-top:8px">${L('⚠ 現 KDS 只有「完成出餐」，未有「開始製作」按鈕，②要補先有真實數據。下方數字為示範。','⚠ KDS currently has only “Mark Done”; a “Start” button is needed to capture ②. Numbers below are demo values.')}</div></div>`;
+ const defn=`<div class="card" style="margin-bottom:12px"><b>${L('統計需要 3 個時間點','Three timestamps required')}</b><div class="mut" style="font-size:13px;margin-top:6px">① ${L('落單：客人點餐成功／POS 收款','Order placed: customer order confirmed / POS payment')}<br>② ${L('開始製作：KDS 師傅按「開始」','Start prep: kitchen taps “Start” on KDS')}<br>③ ${L('出餐完成：KDS 按「完成出餐」','Done: kitchen taps “Mark Done” on KDS')}</div><div class="mut" style="font-size:13px;margin-top:6px">${L('出餐分鐘＝①→③；製作分鐘＝②→③。逾時＝超過 15 分鐘（與 KDS 紅字一致）。','Prep time = ① → ③; cook time = ② → ③. Overdue = over 15 min (same as KDS red flag).')}</div><div class="warnbox" style="margin-top:8px">${KCFG.start?L('KDS 已開啟「開始製作」，②會由 KDS 記錄。下方數字仍為示範。','KDS “Start” is ON, so ② is recorded by KDS. Numbers below are demo values.'):L('⚠ 現 KDS 只有「完成出餐」，未有「開始製作」按鈕，②要補先有真實數據。下方數字為示範。','⚠ KDS currently has only “Mark Done”; a “Start” button is needed to capture ②. Numbers below are demo values.')}</div></div>`;
  if(S.s==='empty')return`<div class="card">${head}${defn}<div class="empty"><b>${L('暫無出餐紀錄','No prep records yet')}</b>${L('完成第一張單後，統計會自動出現。','Stats appear once the first ticket is completed.')}</div></div>`;
  const rows=statRows(),tot=rows.reduce((s,r)=>s+r.n,0);
  const avgAll=+(rows.reduce((s,r)=>s+r.avg*r.n,0)/tot).toFixed(1),lateAll=+(rows.reduce((s,r)=>s+r.late*r.n,0)/tot).toFixed(1),slowAll=Math.max(...rows.map(r=>r.slow));
@@ -728,8 +734,8 @@ document.addEventListener('click',e=>{
  if(el=q('[data-go-s]'))return go({s:el.dataset.goS});
  if(el=q('[data-cat]')){const c=CATS.find(c=>c.id===el.dataset.cat);O.cat=c.id;O.q='';if(S.s==='disabled'||S.s==='empty'||S.s==='loading'||S.s==='error')S.s='default';return go({})}
  if(q('[data-clearq]')){O.q='';return go({s:'default'})}
- if(el=q('[data-add]')){const it=byId(el.dataset.add);if(it.kind){O.sheet=it.id;O.sel=defaults(it);O.qty=1;return go({s:'sheet'})}O.cart.push(lineFrom(it,{},1));return go({s:S.s==='disabled'?'default':S.s})}
- if(el=q('[data-opt]')){const [k,i]=el.dataset.opt.split(':');const it=byId(O.sheet),g=groupsFor(it).find(g=>g.k===k);let a=O.sel[k]||[];const ix=+i;if(g.single){a=[ix]}else{a=a.includes(ix)?a.filter(x=>x!==ix):(a.length<g.max?a.concat(ix):a)}O.sel[k]=a;return render()}
+ if(el=q('[data-add]')){const it=byId(el.dataset.add);if(it.kind){O.sheet=it.id;O.sel=defaults(it,true);O.qty=1;return go({s:'sheet'})}O.cart.push(lineFrom(it,{},1));return go({s:S.s==='disabled'?'default':S.s})}
+ if(el=q('[data-opt]')){const [k,i]=el.dataset.opt.split(':');const it=byId(O.sheet),g=groupsFor(it).find(g=>g.k===k);let a=O.sel[k]||[];const ix=+i;if(g.single){a=(!g.req&&a.includes(ix))?[]:[ix]}else{a=a.includes(ix)?a.filter(x=>x!==ix):(a.length<g.max?a.concat(ix):a)}O.sel[k]=a;return render()}
  if(el=q('[data-q]')){O.qty=Math.max(1,Math.min(50,O.qty+ +el.dataset.q));return render()}
  if(el=q('[data-pm]')){O.pay=el.dataset.pm;return render()}
  if(el=q('[data-rm]')){O.cart.splice(+el.dataset.rm,1);return render()}
@@ -743,7 +749,7 @@ document.addEventListener('click',e=>{
   if(a==='again'){O.paid=null;O.cart=[];O.cat='hot';return go({s:'default'})}
   if(a==='pcancel')return go({s:'default'});
   if(a==='pconfirm'){deductBOM(P.cart,['收銀 POS','POS'],['收銀 POS','POS']);P.cart=[];P._e=1;return go({s:'empty'})}
-  if(a==='kreset'){K.done.clear();return go({s:'default'})}}
+  if(a==='kreset'){K.done.clear();K.started.clear();return go({s:'default'})}}
  if(el=q('[data-scrim]')){if(e.target===el){O.sheet=null;return go({s:'default'})}}
  /* POS */
  if(el=q('[data-pcat]')){P.cat=el.dataset.pcat;P.q='';if(S.s!=='confirm')S.s='default';return go({})}
@@ -756,8 +762,11 @@ document.addEventListener('click',e=>{
  /* KDS */
  if(el=q('[data-st]')){K.station=el.dataset.st;return go({})}
  if(el=q('[data-kdone]')){K.done.add(+el.dataset.kdone);return go({})}
+  if(el=q('[data-kstart]')){if(S.s==='disabled')return;KCFG.start=!KCFG.start;return go({})}
+  if(el=q('[data-kstart-item]')){K.started.add(+el.dataset.kstartItem);return go({})}
  /* Admin */
  if(el=q('[data-atab]')){A.tab=el.dataset.atab;return go({})}
+  if(el=q('[data-greq]')){if(S.s==='disabled')return;const m=MODS.find(x=>x.k===el.dataset.greq);return setModField(m.k,'min',m.min>=1?'':'1')}
  if(el=q('[data-amod]')){if(S.s==='disabled'||el.disabled)return;const it=byId(A.item);const k=el.dataset.amod;const m=modsOf(it);it.mods=m.includes(k)?m.filter(x=>x!==k):[...m,k];return go({})}
  if(el=q('[data-photo]')){if(S.s==='disabled')return;const it=byId(A.item);it.photo=el.dataset.photo==='up'?1:null;return go({})}
  if(el=q('[data-cmv]')){if(S.s==='disabled')return;const [d,id]=el.dataset.cmv.split(':');const i=CATS.findIndex(c=>c.id===id);const j=d==='u'?i-1:i+1;if(j>=0&&j<CATS.length){[CATS[i],CATS[j]]=[CATS[j],CATS[i]]}return go({})}
